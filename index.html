@@ -1,481 +1,746 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AL-FARAN MODEL SCHOOL & COLLEGE - Face Recognition Attendance System</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans Arabic -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <!-- Supabase JS SDK v2 -->
+  <title>Face Recognition Attendance</title>
+
+  <!-- Bootstrap 5 CSS & Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- face-api.js v0.22.2 with fallback -->
   <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js';"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Noto Sans Arabic', 'Inter', 'sans-serif'],
-            en: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            school: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
+    :root {
+      --green: #047857;
+      --green-dark: #065f46;
+      --green-light: #10b981;
+      --teal: #0d9488;
+      --bg-start: #f8fafc;
+      --bg-end: #f1f5f9;
+      --surface: #ffffff;
+      --border-color: #e2e8f0;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
-      background-color: #f3f7f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      color: var(--text-dark);
+      font-size: 13px;
+      min-height: 100vh;
+      margin: 0;
     }
-    .font-en {
-      font-family: 'Inter', sans-serif;
+
+    /* Compact Professional Header */
+    .app-header {
+      background: linear-gradient(120deg, var(--green-dark), var(--green), var(--teal));
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 12px;
+      margin: 12px 16px 16px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    ::-webkit-scrollbar-track {
+
+    .school-logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .school-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      opacity: 0.88;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(6px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Clean Cards */
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      padding: 18px;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs-bar {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tab-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
       background: #f1f5f9;
+      color: var(--text-dark);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #047857;
-      border-radius: 9999px;
+
+    .tab-btn.active {
+      background: var(--green);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.25);
     }
-    /* Video & Overlay Canvas Container */
-    .camera-wrapper {
+
+    /* Camera Box */
+    .camera-box {
       position: relative;
       width: 100%;
-      overflow: hidden;
-      border-radius: 1rem;
-      background: #0f172a;
       aspect-ratio: 4 / 3;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
     }
-    .camera-wrapper video,
-    .camera-wrapper canvas {
+
+    .camera-box video,
+    .camera-box canvas {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
+
     .mirror-view {
       transform: scaleX(-1);
     }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      text-align: center;
+      padding: 20px;
+      background: #0f172a;
+      z-index: 2;
+    }
+
+    /* Prominent Radio Selector Cards */
+    .radio-group-box {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .radio-option {
+      position: relative;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .radio-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-label-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      transition: all 0.15s ease;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .radio-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .radio-option input:checked + .radio-label-card {
+      border-color: var(--green);
+      background: #f0fdf4;
+      color: var(--green-dark);
+      box-shadow: 0 0 0 1px var(--green);
+    }
+
+    .radio-option input:checked + .radio-label-card .radio-circle {
+      border-color: var(--green);
+    }
+
+    .radio-option input:checked + .radio-label-card .radio-circle::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Student Avatar */
+    .avatar-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .avatar-lg {
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    /* Table */
+    .clean-table {
+      font-size: 12.5px;
+      margin-bottom: 0;
+    }
+
+    .clean-table thead th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 2px solid #e2e8f0;
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+
+    .clean-table tbody td {
+      padding: 10px 12px;
+      vertical-align: middle;
+      border-color: #f1f5f9;
+    }
+
+    /* Live Feed List */
+    .live-feed-list {
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    /* Subtle Loader */
+    #globalLoader {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-box {
+      background: #ffffff;
+      padding: 22px 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      text-align: center;
+      min-width: 240px;
+    }
+
+    .btn-primary-theme {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary-theme:hover, .btn-primary-theme:focus {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+      color: #ffffff;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800">
+<body>
 
-  <!-- Non-Blurring Centered Loading Spinner Overlay -->
-  <div id="globalLoader" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full flex flex-col items-center text-center border-t-4 border-school-700">
-      <div class="w-12 h-12 border-4 border-school-200 border-t-school-700 rounded-full animate-spin mb-4"></div>
-      <h3 id="loaderTitle" class="text-lg font-bold text-school-900">براہ کرم انتظار کریں...</h3>
-      <p id="loaderSubtitle" class="text-sm text-slate-600 mt-1">پروسیس جاری ہے</p>
+  <!-- Loading Overlay -->
+  <div id="globalLoader">
+    <div class="loader-box">
+      <div class="spinner-border text-success mb-2" role="status"></div>
+      <div id="loaderTitle" class="fw-bold text-dark">Please wait...</div>
+      <div id="loaderSubtitle" class="text-muted small mt-1">Processing request</div>
     </div>
   </div>
 
-  <!-- Custom Modal Message Box (Replaces alert/confirm) -->
-  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div id="modalHeader" class="bg-school-800 text-white px-5 py-4 flex items-center justify-between">
-        <h3 id="modalTitle" class="font-bold text-lg">اطلاع</h3>
-        <button onclick="closeModal()" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+  <!-- Compact School Header -->
+  <header class="app-header">
+    <div class="brand-block">
+      <div class="school-logo-box">
+        <img id="hdrSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/167/167707.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/167/167707.png'" />
       </div>
-      <div class="p-6 space-y-3">
-        <p id="modalUrduMessage" class="text-school-950 font-bold text-base leading-relaxed"></p>
-        <p id="modalMessage" class="font-en text-slate-600 text-xs leading-relaxed whitespace-pre-line bg-slate-50 p-3 rounded-xl border border-slate-200" dir="ltr"></p>
-      </div>
-      <div class="px-6 py-3 bg-slate-50 flex justify-end border-t border-slate-100">
-        <button onclick="closeModal()" class="px-6 py-2 rounded-xl bg-school-700 hover:bg-school-800 text-white font-bold text-sm transition">
-          ٹھیک ہے / OK
-        </button>
+      <div>
+        <h1 id="hdrSchoolName" class="brand-title">Loading Institute...</h1>
+        <div class="brand-subtitle">Face Recognition Attendance System</div>
       </div>
     </div>
-  </div>
 
-  <!-- Supabase & Bucket Setup Helper Modal -->
-  <div id="setupHelpModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 max-h-[90vh] flex flex-col">
-      <div class="bg-school-900 text-white px-6 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-lg">Supabase Database &amp; Bucket SQL Setup</h3>
-        <button onclick="document.getElementById('setupHelpModal').classList.add('hidden')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
-      </div>
-      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700" dir="ltr">
-        <div class="bg-school-50 border border-school-200 rounded-xl p-4">
-          <h4 class="font-bold text-school-900 mb-1">1. Required SQL for `face_descriptor` &amp; `Scan Picture` Bucket</h4>
-          <p class="text-xs text-slate-600 mb-2">Run this SQL once in your Supabase SQL Editor so face descriptors and photos save properly:</p>
-          <pre id="sqlSnippetBox" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto font-mono">ALTER TABLE public."Student _Enrollment"
-ADD COLUMN IF NOT EXISTS face_descriptor jsonb NULL;
-
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('Scan Picture', 'Scan Picture', true)
-ON CONFLICT (id) DO UPDATE SET public = true;
-
-CREATE POLICY "Public Access Scan Picture"
-ON storage.objects FOR ALL
-USING ( bucket_id = 'Scan Picture' )
-WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
-          <button onclick="copySqlSnippet()" class="mt-2 px-4 py-1.5 rounded-lg bg-school-700 hover:bg-school-800 text-white text-xs font-bold transition">
-            Copy SQL Code
-          </button>
-        </div>
-      </div>
-      <div class="px-6 py-3 bg-slate-50 border-t flex justify-end">
-        <button onclick="document.getElementById('setupHelpModal').classList.add('hidden')" class="px-5 py-2 rounded-xl bg-school-700 text-white font-semibold text-sm">بند کریں</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Official School Header -->
-  <header class="bg-gradient-to-l from-school-900 via-school-800 to-school-900 text-white shadow-lg border-b-4 border-amber-400">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
-      <!-- School Brand Title -->
-      <div class="flex items-center gap-4 text-center lg:text-right">
-        <div class="w-16 h-16 rounded-2xl bg-white text-school-800 flex items-center justify-center shadow-md shrink-0 border-2 border-amber-400">
-          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-          </svg>
-        </div>
-        <div>
-          <div dir="ltr" class="text-center lg:text-right">
-            <h1 class="font-en text-2xl sm:text-3xl font-extrabold tracking-wider leading-none text-white">AL-FARAN</h1>
-            <p class="font-en text-xs sm:text-sm font-bold tracking-widest text-amber-300 uppercase mt-0.5">MODEL SCHOOL &amp; COLLEGE</p>
-          </div>
-          <p class="text-base sm:text-lg font-extrabold text-emerald-100 mt-1">الفاران ماڈل سکول اینڈ کالج — فیس ریکوگنیشن حاضری سسٹم</p>
-        </div>
+    <div class="header-meta">
+      <div id="aiStatusPill" class="meta-pill">
+        <span id="aiDot" class="status-dot bg-warning"></span>
+        <span id="aiText">Loading AI Models...</span>
       </div>
 
-      <!-- Status Badges & Live PKT Clock -->
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <!-- AI Model Status Badge -->
-        <div id="aiStatusBadge" class="bg-amber-500/20 border border-amber-400/60 rounded-xl px-3.5 py-2 flex items-center gap-2">
-          <span id="aiModelDot" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse inline-block"></span>
-          <span id="aiModelText" class="text-xs font-bold text-amber-200">AI ماڈلز لوڈ ہو رہے ہیں...</span>
-        </div>
+      <div id="waQueuePill" class="meta-pill d-none">
+        <i class="fab fa-whatsapp text-white"></i>
+        <span id="waQueueText">Queue: 0</span>
+      </div>
 
-        <!-- Live Pakistan Standard Time (Asia/Karachi) -->
-        <div class="bg-school-950/70 border border-school-600 rounded-xl px-3.5 py-2 text-left" dir="ltr">
-          <div class="font-en text-[10px] text-amber-300 font-bold uppercase tracking-wider">PKT (Asia/Karachi)</div>
-          <div id="pktClockDisplay" class="font-en text-sm font-extrabold text-white">--:--:-- --</div>
-          <div id="pktDateDisplay" class="font-en text-[11px] text-school-200">--/--/----</div>
-        </div>
-
-        <!-- Settings & DB Help Buttons -->
-        <button onclick="document.getElementById('setupHelpModal').classList.remove('hidden')" class="px-3 py-2.5 rounded-xl bg-school-700 hover:bg-school-600 border border-school-500 text-xs font-bold transition shadow">
-          DB &amp; SQL Help
-        </button>
-        <button onclick="toggleConfigPanel()" class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-school-950 text-xs font-extrabold transition shadow">
-          سیشن سیٹنگز
-        </button>
+      <div class="meta-pill">
+        <i class="far fa-clock"></i>
+        <span id="pktClockDisplay">--:--:-- --</span>
+        <span class="opacity-50">|</span>
+        <span id="pktDateDisplay">--/--/----</span>
+        <span class="badge bg-light text-dark ms-1" style="font-size:10px;">PKT</span>
       </div>
     </div>
   </header>
 
-  <!-- Collapsible Supabase & Session Configuration Panel -->
-  <section id="configPanel" class="hidden bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-4">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-        <div class="md:col-span-5" dir="ltr">
-          <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Project URL</label>
-          <input id="supabaseUrlInput" type="text" value="https://mhbsvgqmwcsttqkzdmjc.supabase.co" class="font-en w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-school-600 outline-none" />
-        </div>
-        <div class="md:col-span-4" dir="ltr">
-          <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Anon Public Key</label>
-          <input id="supabaseKeyInput" type="password" value="sb_publishable_IMYB4RCSNqQS44h8NHftxQ_2Cu-xBpC" class="font-en w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-school-600 outline-none" />
-        </div>
-        <div class="md:col-span-2">
-          <label class="block text-xs font-bold text-school-800 mb-1">کرنٹ سیشن (Session)</label>
-          <input id="activeSessionInput" type="text" value="2026-2027" dir="ltr" class="font-en w-full px-3 py-2 text-sm font-extrabold text-school-900 bg-school-50 border border-school-300 rounded-xl focus:ring-2 focus:ring-school-600 outline-none" />
-        </div>
-        <div class="md:col-span-1">
-          <button onclick="saveSupabaseConfig()" class="w-full py-2 px-3 bg-school-700 hover:bg-school-800 text-white font-bold text-sm rounded-xl shadow transition">
-            محفوظ
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Sunday Holiday Warning Banner -->
-  <div id="sundayBanner" class="hidden bg-red-600 text-white px-4 py-3 shadow-md">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div class="text-sm font-extrabold">
-        ⚠️ آج اتوار ہے — پاکستانی وقت کے مطابق اتوار کے دن حاضری بند ہے۔
-      </div>
-      <label class="flex items-center gap-2 text-xs bg-red-800 px-3 py-1.5 rounded-xl cursor-pointer select-none">
-        <input id="sundayOverrideCheckbox" type="checkbox" onchange="handleSundayOverride()" class="rounded text-amber-400 focus:ring-0" />
-        <span>ٹیسٹنگ کیلئے عارضی اجازت دیں</span>
-      </label>
-    </div>
-  </div>
-
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-    <!-- Uniform ">>" Sub-Menu Navigation Buttons -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
-      <button id="tabBtnEnroll" onclick="switchTab('enroll')" class="py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition bg-school-700 text-white shadow">
-        <span class="font-en font-extrabold text-amber-300" dir="ltr">&gt;&gt;</span>
-        <span>چہرہ رجسٹریشن (Enrollment)</span>
-      </button>
+  <main class="container-fluid px-3 pb-4" style="max-width: 1400px;">
 
-      <button id="tabBtnAttendance" onclick="switchTab('attendance')" class="py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition text-slate-700 hover:bg-school-50">
-        <span class="font-en font-extrabold text-school-700" dir="ltr">&gt;&gt;</span>
-        <span>روزانہ حاضری (Live Attendance)</span>
-      </button>
+    <!-- Navigation & Session Selector -->
+    <div class="nav-tabs-bar">
+      <div class="tab-btn-group">
+        <button id="tabBtnAttendance" class="tab-btn active" onclick="switchTab('attendance')">
+          <i class="fas fa-user-check"></i> Live Attendance
+        </button>
+        <button id="tabBtnEnroll" class="tab-btn" onclick="switchTab('enroll')">
+          <i class="fas fa-id-card"></i> Face Enrollment
+        </button>
+        <button id="tabBtnLog" class="tab-btn" onclick="switchTab('log')">
+          <i class="fas fa-list-alt"></i> Attendance Log
+        </button>
+      </div>
 
-      <button id="tabBtnLog" onclick="switchTab('log')" class="py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition text-slate-700 hover:bg-school-50">
-        <span class="font-en font-extrabold text-school-700" dir="ltr">&gt;&gt;</span>
-        <span>حاضری ریکارڈ (Attendance Log)</span>
-      </button>
+      <div class="d-flex align-items-center gap-2">
+        <label for="activeSessionSelect" class="fw-bold text-muted small mb-0">Academic Session:</label>
+        <select id="activeSessionSelect" class="form-select form-select-sm fw-semibold" style="width: 150px;" onchange="onSessionChange()">
+          <option value="2026-2027">2026-2027</option>
+        </select>
+      </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 1: STUDENT FACE ENROLLMENT                                        -->
-    <!-- ===================================================================== -->
-    <div id="enrollSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Right Side (RTL): Search Student & Profile -->
-      <div class="lg:col-span-5 space-y-5">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-extrabold text-school-900">1. طالب علم تلاش کریں</h2>
-            <span id="enrollSessionBadge" class="font-en text-xs font-bold px-3 py-1 rounded-full bg-school-100 text-school-800" dir="ltr">Session: 2026-2027</span>
-          </div>
-          <p class="text-xs text-slate-600 mb-3">
-            کرنٹ سیشن کے فعال طالب علم کی <b>Student ID</b> لکھ کر سرچ کریں:
-          </p>
-
-          <form onsubmit="fetchStudentForEnrollment(event)" class="flex gap-2">
-            <input id="searchStudentIdInput" type="number" required placeholder="سٹوڈنٹ آئی ڈی لکھیں (مثلاً 101)" class="flex-1 px-3.5 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-school-600 outline-none" />
-            <button type="submit" class="px-5 py-2.5 bg-school-700 hover:bg-school-800 text-white font-bold text-sm rounded-xl shadow transition">
-              تلاش کریں
-            </button>
-          </form>
-        </div>
-
-        <!-- Fetched Student Details Card -->
-        <div id="studentProfileCard" class="hidden bg-white rounded-2xl shadow-sm border-2 border-school-600 overflow-hidden">
-          <div class="bg-school-800 text-white px-5 py-3 flex items-center justify-between">
-            <span class="text-xs font-bold">تصدیق شدہ طالب علم (Active)</span>
-            <span id="cardStudentId" class="font-en text-xs bg-amber-400 text-school-950 font-extrabold px-2.5 py-0.5 rounded-full" dir="ltr">ID: --</span>
-          </div>
-
-          <div class="p-5 flex flex-col sm:flex-row items-center gap-4">
-            <div class="w-24 h-24 rounded-2xl bg-slate-100 border-2 border-school-200 overflow-hidden shrink-0">
-              <img id="cardExistingPhoto" src="https://placehold.co/200x200/e2e8f0/065f46?text=No+Photo" onerror="this.src='https://placehold.co/200x200/e2e8f0/065f46?text=No+Photo'" alt="Student Photo" class="w-full h-full object-cover" />
+    <!-- =================================================================== -->
+    <!-- TAB 1: LIVE ATTENDANCE                                              -->
+    <!-- =================================================================== -->
+    <section id="attendanceSection">
+      <!-- Attendance Mode & WhatsApp Controls -->
+      <div class="surface-card mb-3">
+        <div class="row g-3 align-items-center">
+          <!-- Attendance Mode Radio Buttons -->
+          <div class="col-lg-5">
+            <label class="form-label fw-bold text-muted small text-uppercase mb-2">
+              <i class="fas fa-clock me-1"></i> Attendance Mode
+            </label>
+            <div class="radio-group-box">
+              <label class="radio-option">
+                <input type="radio" name="attnMode" value="arrival" checked onchange="onAttendanceModeChange()" />
+                <span class="radio-label-card">
+                  <span class="radio-circle"></span>
+                  <span>
+                    <span class="d-block">Arrival Attendance</span>
+                    <small class="text-muted fw-normal">Morning Check-In</small>
+                  </span>
+                </span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="attnMode" value="departure" onchange="onAttendanceModeChange()" />
+                <span class="radio-label-card">
+                  <span class="radio-circle"></span>
+                  <span>
+                    <span class="d-block">Departure Attendance</span>
+                    <small class="text-muted fw-normal">Afternoon Check-Out</small>
+                  </span>
+                </span>
+              </label>
             </div>
-            <div class="flex-1 text-center sm:text-right space-y-1">
-              <h3 id="cardStudentName" class="font-en text-lg font-extrabold text-slate-900" dir="ltr">--</h3>
-              <p class="text-xs text-slate-600">ولدیت: <span id="cardFatherName" class="font-en font-bold text-slate-800" dir="ltr">--</span></p>
-              <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
-                <span class="text-xs bg-school-50 text-school-800 border border-school-200 px-2.5 py-0.5 rounded-lg font-bold">کلاس: <b id="cardClass" class="font-en">--</b></span>
-                <span class="text-xs bg-school-50 text-school-800 border border-school-200 px-2.5 py-0.5 rounded-lg font-bold">سیکشن: <b id="cardSection" class="font-en">--</b></span>
+          </div>
+
+          <!-- WhatsApp Messaging Radio Buttons -->
+          <div class="col-lg-5">
+            <label class="form-label fw-bold text-muted small text-uppercase mb-2">
+              <i class="fab fa-whatsapp me-1"></i> Parent WhatsApp Notification
+            </label>
+            <div class="radio-group-box">
+              <label class="radio-option">
+                <input type="radio" name="waMode" value="send" checked />
+                <span class="radio-label-card">
+                  <span class="radio-circle"></span>
+                  <span>
+                    <span class="d-block">Send WhatsApp</span>
+                    <small class="text-muted fw-normal">Auto-notify parents once</small>
+                  </span>
+                </span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="waMode" value="nosend" />
+                <span class="radio-label-card">
+                  <span class="radio-circle"></span>
+                  <span>
+                    <span class="d-block">Attendance Only</span>
+                    <small class="text-muted fw-normal">Do not send WhatsApp</small>
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Start / Stop Camera Controls -->
+          <div class="col-lg-2 d-flex flex-column justify-content-end">
+            <label class="form-label fw-bold text-muted small text-uppercase mb-2">&nbsp;</label>
+            <button id="startAttnCamBtn" onclick="startAttendanceSystem()" class="btn btn-primary-theme w-100 py-2">
+              <i class="fas fa-play me-1"></i> Start Scanner
+            </button>
+            <button id="stopAttnCamBtn" onclick="stopCamera('attendance')" class="btn btn-danger w-100 py-2 fw-semibold d-none">
+              <i class="fas fa-stop me-1"></i> Stop Scanner
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <!-- Camera Feed & Last Recognized Student -->
+        <div class="col-lg-7">
+          <div class="surface-card h-100 d-flex flex-column">
+            <div class="section-heading">
+              <span><i class="fas fa-video me-2 text-success"></i>Live Face Scanner</span>
+              <span id="enrolledFacesCountBadge" class="badge bg-light text-dark border">0 Registered Faces</span>
+            </div>
+
+            <div class="camera-box mb-3">
+              <video id="attnVideo" autoplay muted playsinline class="mirror-view"></video>
+              <canvas id="attnOverlay" class="mirror-view"></canvas>
+              <div id="attnCamPlaceholder" class="camera-placeholder">
+                <i class="fas fa-camera fa-2x mb-2 text-secondary"></i>
+                <div class="fw-semibold text-white">Scanner Ready</div>
+                <small class="text-secondary mt-1">Select Arrival or Departure mode above and click Start Scanner.</small>
               </div>
-              <p id="cardScanStatus" class="text-xs font-bold pt-1.5 text-amber-600">فیس سکین اسٹیٹس: ابھی سکین نہیں ہوا</p>
+            </div>
+
+            <!-- Last Recognized Student Banner (Displays original profile photo) -->
+            <div class="p-3 rounded-3 border bg-light d-flex align-items-center gap-3 mt-auto">
+              <img id="lastRecognizedPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-sm" style="width:48px;height:48px;" alt="Student" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
+              <div class="flex-grow-1">
+                <div class="text-muted small fw-semibold">Recognition Status</div>
+                <div id="lastRecognizedText" class="fw-bold text-dark">Waiting for camera start...</div>
+              </div>
+              <span id="lastRecognizedBadge" class="badge bg-secondary">Idle</span>
             </div>
           </div>
         </div>
 
-        <!-- Quick Guide -->
-        <div class="bg-school-50 border border-school-200 rounded-2xl p-4 text-xs text-school-950 space-y-1.5">
-          <h4 class="font-extrabold">📋 چہرہ رجسٹر کرنے کا آسان طریقہ:</h4>
-          <p class="text-slate-700 leading-relaxed">
-            1. اوپر طالب علم کی <b>Student ID</b> لکھ کر <b>"تلاش کریں"</b> دبائیں۔<br>
-            2. دائیں طرف <b>"کیمرہ آن کریں"</b> بٹن دبائیں اور طالب علم کا چہرہ سیدھا کیمرے کے سامنے رکھیں۔<br>
-            3. چہرہ شناخت ہوتے ہی سبز باکس بن جائے گا اور نیچے <b>"چہرہ اور تصویر محفوظ کریں"</b> کا بٹن <span class="text-emerald-700 font-extrabold">سبز (Green)</span> ہو جائے گا — اسے دبا کر محفوظ کر لیں۔
-          </p>
+        <!-- Today's Live Marked List -->
+        <div class="col-lg-5">
+          <div class="surface-card h-100 d-flex flex-column">
+            <div class="section-heading">
+              <span><i class="fas fa-clipboard-check me-2 text-success"></i>Today's Attendance (<span id="liveListDateLabel">--/--/----</span>)</span>
+              <span id="todayPresentCount" class="badge bg-success">0 Present</span>
+            </div>
+
+            <div id="liveMarkedCardsContainer" class="live-feed-list flex-grow-1">
+              <div class="text-center text-muted py-5">No attendance recorded yet today.</div>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <!-- Left Side (RTL): Webcam Face Scanner & Save Button -->
-      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <!-- =================================================================== -->
+    <!-- TAB 2: FACE ENROLLMENT                                              -->
+    <!-- =================================================================== -->
+    <section id="enrollSection" class="d-none">
+      <div class="row g-3">
+        <!-- Left: Search & Profile Card -->
+        <div class="col-lg-5">
+          <div class="surface-card mb-3">
+            <div class="section-heading">
+              <span><i class="fas fa-search me-2 text-success"></i>Find Active Student</span>
+              <span id="enrollSessionBadge" class="badge bg-light text-dark border">Session: 2026-2027</span>
+            </div>
+
+            <form onsubmit="fetchStudentForEnrollment(event)" class="d-flex gap-2">
+              <input id="searchStudentIdInput" type="number" required class="form-control" placeholder="Enter Student ID (e.g. 101)" />
+              <button type="submit" class="btn btn-primary-theme px-4">Search</button>
+            </form>
+          </div>
+
+          <!-- Student Profile Card -->
+          <div id="studentProfileCard" class="surface-card d-none">
+            <div class="section-heading">
+              <span>Student Profile</span>
+              <span id="cardStudentId" class="badge bg-success">ID: --</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+              <img id="cardExistingPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-lg" alt="Profile Photo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
+              <div class="flex-grow-1">
+                <h5 id="cardStudentName" class="fw-bold mb-1 text-dark">--</h5>
+                <div class="text-muted small mb-2">Father: <strong id="cardFatherName" class="text-dark">--</strong></div>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="badge bg-light text-dark border">Class: <span id="cardClass">--</span></span>
+                  <span class="badge bg-light text-dark border">Section: <span id="cardSection">--</span></span>
+                </div>
+                <div id="cardScanStatus" class="small fw-semibold mt-2 text-warning">Face Status: Not Registered</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card mt-3 bg-light">
+            <div class="fw-bold text-dark mb-1"><i class="fas fa-info-circle me-1 text-success"></i> Enrollment Instructions</div>
+            <ol class="small text-muted mb-0 ps-3">
+              <li>Search for an active student by their Student ID.</li>
+              <li>Click <strong>Start Camera</strong> and ensure only the student is clearly facing the camera.</li>
+              <li>Once a green box locks onto the face, click <strong>Save Face Scan</strong>.</li>
+              <li>The student's existing profile photo remains unchanged.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Right: Enrollment Camera -->
+        <div class="col-lg-7">
+          <div class="surface-card">
+            <div class="section-heading">
+              <span><i class="fas fa-camera me-2 text-success"></i>Capture Facial Profile</span>
+              <div class="d-flex gap-2">
+                <button id="startEnrollCamBtn" onclick="startCamera('enroll')" class="btn btn-primary-theme btn-sm px-3">
+                  <i class="fas fa-video me-1"></i> Start Camera
+                </button>
+                <button id="stopEnrollCamBtn" onclick="stopCamera('enroll')" class="btn btn-danger btn-sm px-3 d-none">
+                  <i class="fas fa-stop me-1"></i> Stop Camera
+                </button>
+              </div>
+            </div>
+
+            <div class="camera-box mb-3">
+              <video id="enrollVideo" autoplay muted playsinline class="mirror-view"></video>
+              <canvas id="enrollOverlay" class="mirror-view"></canvas>
+              <div id="enrollCamPlaceholder" class="camera-placeholder">
+                <i class="fas fa-user-circle fa-2x mb-2 text-secondary"></i>
+                <div class="fw-semibold text-white">Camera Inactive</div>
+                <small class="text-secondary mt-1">Click Start Camera to register the student's face.</small>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3 border bg-light">
+              <div id="enrollFaceFeedback" class="small fw-semibold text-muted">Status: Waiting for camera...</div>
+              <button id="saveFaceScanBtn" onclick="captureAndSaveStudentFace()" disabled class="btn btn-secondary fw-semibold px-4">
+                <i class="fas fa-save me-1"></i> Save Face Scan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: ATTENDANCE LOG                                               -->
+    <!-- =================================================================== -->
+    <section id="logSection" class="d-none">
+      <div class="surface-card">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
           <div>
-            <h2 class="text-base font-extrabold text-school-900">2. لائیو کیمرہ فیس سکینر</h2>
-            <p class="text-xs text-slate-500">تصویر <code class="font-en font-bold text-school-700">Scan Picture</code> فولڈر میں اور فیس نمبرز ڈیٹابیس میں محفوظ ہوں گے</p>
+            <h5 class="fw-bold mb-0">Daily Attendance Record</h5>
+            <small class="text-muted">Date: <strong id="tableLogDateLabel">--/--/----</strong> (Pakistan Standard Time)</small>
           </div>
-          <div class="flex gap-2">
-            <button id="startEnrollCamBtn" onclick="startCamera('enroll')" class="px-4 py-2 rounded-xl bg-school-700 hover:bg-school-800 text-white text-xs font-bold transition shadow">
-              کیمرہ آن کریں
-            </button>
-            <button id="stopEnrollCamBtn" onclick="stopCamera('enroll')" class="hidden px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow">
-              کیمرہ بند کریں
+          <div class="d-flex gap-2">
+            <input id="logSearchInput" type="text" class="form-control form-control-sm" style="width: 240px;" placeholder="Search by ID, Name or Class..." oninput="filterAttendanceTable()" />
+            <button onclick="loadTodaysAttendance()" class="btn btn-primary-theme btn-sm px-3">
+              <i class="fas fa-sync-alt me-1"></i> Refresh
             </button>
           </div>
         </div>
 
-        <!-- Camera Box -->
-        <div class="camera-wrapper shadow-inner border-2 border-slate-200 mb-4">
-          <video id="enrollVideo" autoplay muted playsinline class="mirror-view"></video>
-          <canvas id="enrollOverlay" class="mirror-view"></canvas>
-          <div id="enrollCamPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-300 p-4 text-center">
-            <svg class="w-14 h-14 text-school-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <p class="text-sm font-bold text-white">کیمرہ بند ہے</p>
-            <p class="text-xs text-slate-400 mt-1">چہرہ سکین کرنے کے لیے "کیمرہ آن کریں" دبائیں</p>
-          </div>
-        </div>
-
-        <!-- Live Detection Status & Bright Green Save Button -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div id="enrollFaceFeedback" class="text-xs font-bold text-slate-600">
-            اسٹیٹس: کیمرہ آن ہونے کا انتظار ہے...
-          </div>
-          <button id="saveFaceScanBtn" onclick="captureAndSaveStudentFace()" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold text-sm transition flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span>چہرہ اور تصویر محفوظ کریں</span>
-          </button>
+        <div class="table-responsive" style="max-height: 500px;">
+          <table class="table clean-table table-hover align-middle">
+            <thead class="sticky-top">
+              <tr>
+                <th>Photo</th>
+                <th>Student ID</th>
+                <th>Student Details</th>
+                <th>Date</th>
+                <th>Arrival Time</th>
+                <th>Departure Time</th>
+                <th class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody">
+              <tr><td colspan="7" class="text-center text-muted py-4">Loading attendance records...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 2: LIVE ATTENDANCE SCANNER                                        -->
-    <!-- ===================================================================== -->
-    <div id="attendanceSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Live Camera Matching -->
-      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-base font-extrabold text-school-900">خودکار حاضری سکینر (Live Face Matching)</h2>
-            <p class="text-xs text-slate-500">چہرہ میچ ہوتے ہی <code class="font-en font-bold text-school-700">Student_Attendance_Sheet</code> میں حاضری محفوظ ہوگی</p>
-          </div>
-          <div class="flex gap-2">
-            <button id="startAttnCamBtn" onclick="startAttendanceSystem()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow">
-              Take &amp; Search Attendance (حاضری شروع کریں)
-            </button>
-            <button id="stopAttnCamBtn" onclick="stopCamera('attendance')" class="hidden px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition shadow">
-              سکینر بند کریں
-            </button>
-          </div>
-        </div>
-
-        <!-- Live Camera Box -->
-        <div class="camera-wrapper shadow-inner border-2 border-school-700/30 mb-4">
-          <video id="attnVideo" autoplay muted playsinline class="mirror-view"></video>
-          <canvas id="attnOverlay" class="mirror-view"></canvas>
-          <div id="attnCamPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-300 p-4 text-center">
-            <svg class="w-14 h-14 text-school-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-            <p class="text-sm font-bold text-white">روزانہ حاضری لگانے کیلئے تیار</p>
-            <p class="text-xs text-slate-400 mt-1">اوپر سبز بٹن دبائیں تاکہ رجسٹرڈ طلباء لوڈ ہوں اور کیمرہ شروع ہو</p>
-          </div>
-        </div>
-
-        <!-- Live Recognition Result Card -->
-        <div id="liveMatchedStudentCard" class="p-4 rounded-xl bg-school-50 border border-school-200 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-bold text-school-700">آخری شناخت شدہ طالب علم:</div>
-            <div id="lastRecognizedText" class="text-sm font-extrabold text-slate-900 mt-0.5">کیمرے کے سامنے طالب علم کے آنے کا انتظار ہے...</div>
-          </div>
-          <span id="enrolledFacesCountBadge" class="font-en text-xs font-extrabold bg-school-800 text-white px-3 py-1.5 rounded-xl shrink-0" dir="ltr">
-            0 Faces Loaded
-          </span>
-        </div>
-      </div>
-
-      <!-- Today's Live Marked List -->
-      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col h-[540px]">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <h2 class="text-base font-extrabold text-school-900">آج کی حاضری (Live List)</h2>
-            <p class="text-xs text-slate-500">تاریخ: <span id="liveLogDateLabel" class="font-en font-bold text-school-700" dir="ltr">--/--/----</span></p>
-          </div>
-          <span id="todayPresentCount" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">حاضر: 0</span>
-        </div>
-
-        <div id="liveMarkedCardsContainer" class="flex-1 overflow-y-auto mt-3 space-y-2.5 pr-1">
-          <div class="py-12 text-center text-xs text-slate-400">آج ابھی تک کوئی حاضری نہیں لگی۔</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 3: FULL ATTENDANCE LOG TABLE                                      -->
-    <!-- ===================================================================== -->
-    <div id="logSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-lg font-extrabold text-school-900">آج کا مکمل حاضری ریکارڈ (Student_Attendance_Sheet)</h2>
-          <p class="text-xs text-slate-500">تاریخ (پاکستانی وقت): <span id="tableLogDateLabel" class="font-en font-bold text-school-700" dir="ltr">--/--/----</span></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <input id="logSearchInput" type="text" oninput="filterAttendanceTable()" placeholder="نام یا آئی ڈی سے تلاش کریں..." class="flex-1 sm:w-64 px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-school-600 outline-none" />
-          <button onclick="loadTodaysAttendance()" class="px-4 py-2 rounded-xl bg-school-700 hover:bg-school-800 text-white text-xs font-bold transition">
-            ریفریش کریں
-          </button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto max-h-[500px] mt-4 rounded-xl border border-slate-200">
-        <table class="w-full text-right border-collapse">
-          <thead class="bg-school-800 text-white text-xs sticky top-0 z-10">
-            <tr>
-              <th class="py-3 px-4">Student ID</th>
-              <th class="py-3 px-4">طالب علم کا نام و کلاس</th>
-              <th class="py-3 px-4">تاریخ (Date)</th>
-              <th class="py-3 px-4">آمد کا وقت (PKT)</th>
-              <th class="py-3 px-4 text-center">اسٹیٹس</th>
-            </tr>
-          </thead>
-          <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-xs">
-            <tr>
-              <td colspan="5" class="py-10 text-center text-slate-400">ریکارڈ لوڈ ہو رہا ہے...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    <span class="font-en font-bold text-school-900" dir="ltr">AL-FARAN MODEL SCHOOL &amp; COLLEGE</span> &bull; تمام حقوق محفوظ ہیں
-  </footer>
-
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT LOGIC                                                      -->
-  <!-- ===================================================================== -->
   <script>
-    // 1. PRE-CONFIGURED SUPABASE CREDENTIALS & CONSTANTS
-    const SUPABASE_PROJECT_URL = 'https://mhbsvgqmwcsttqkzdmjc.supabase.co';
+    // =========================================================================
+    // CONFIGURATION (Internal Only - Never Displayed in UI)
+    // =========================================================================
+    const SUPABASE_URL = 'https://mhbsvgqmwcsttqkzdmjc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_IMYB4RCSNqQS44h8NHftxQ_2Cu-xBpC';
 
-    const ENROLLMENT_TABLE = 'Student _Enrollment'; // Exact name with space before underscore
-    const ATTENDANCE_TABLE = 'Student_Attendance_Sheet';
-    const STORAGE_BUCKET = 'Scan Picture';
+    const TBL_ENROLLMENT = 'Student _Enrollment';
+    const TBL_ATTENDANCE = 'Student_Attendance_Sheet';
+    const TBL_INSTITUTE = 'Institute_Data';
+    const TBL_SESSIONS = 'Session_Sheet';
+    const TBL_GUARDIANS = 'Guardian_Details';
 
-    // Primary & Fallback AI Model CDNs
+    const BUCKET_PROFILE_PHOTOS = 'Students Pictures';
+    const BUCKET_FACE_SCANS = 'Scan Picture';
+
+    const WASENDER_ENDPOINT = 'https://www.wasenderapi.com/api/send-message';
+
     const MODEL_URLS = [
       'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model',
       'https://justadudewhohacks.github.io/face-api.js/models'
     ];
 
+    const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+    const WA_SEND_DELAY_MS = 2500;
+
     let supabaseClient = null;
     let modelsLoaded = false;
+
+    // Institute & Session Data
+    let instituteInfo = { name: 'School Portal', waToken: '', logo: '' };
 
     // Enrollment State
     let selectedStudent = null;
@@ -488,11 +753,18 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
     let attnLoopActive = false;
     let faceMatcher = null;
     let registeredStudentsMap = new Map();
-    let markedTodaySet = new Set();
-    let isProcessingAttendance = new Set();
+    let attendanceRecordMap = new Map();
+    let inFlightStudents = new Set();
     let todaysAttendanceRows = [];
 
-    // 2. PAKISTAN STANDARD TIME (Asia/Karachi) HELPERS
+    // WhatsApp Queue State
+    let waQueue = [];
+    let waWorkerRunning = false;
+    let waSentCache = new Set();
+
+    // =========================================================================
+    // PAKISTAN STANDARD TIME (Asia/Karachi) & FORMAT HELPERS
+    // =========================================================================
     function getPKTDateInfo() {
       const now = new Date();
       const parts = new Intl.DateTimeFormat('en-US', {
@@ -510,91 +782,86 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
       const map = {};
       parts.forEach(p => { map[p.type] = p.value; });
 
-      const mmddyyyy = `${map.month}/${map.day}/${map.year}`;
+      // Pakistani standard format: DD/MM/YYYY and hh:mm:ss AM/PM
+      const ddmmyyyy = `${map.day}/${map.month}/${map.year}`;
+      const ddmmyyyyDash = `${map.day}-${map.month}-${map.year}`;
+      const yyyymmdd = `${map.year}-${map.month}-${map.day}`;
       const time12h = `${map.hour}:${map.minute}:${map.second} ${map.dayPeriod}`;
-      const fullTimestamp = `${mmddyyyy} ${time12h} PKT`;
+      const fullTimestamp = `${ddmmyyyy} ${time12h} PKT`;
       const isSunday = map.weekday === 'Sunday';
 
-      return { mmddyyyy, time12h, fullTimestamp, weekday: map.weekday, isSunday };
+      return { ddmmyyyy, ddmmyyyyDash, yyyymmdd, time12h, fullTimestamp, weekday: map.weekday, isSunday };
+    }
+
+    function getTodayDateVariants() {
+      const pkt = getPKTDateInfo();
+      return [pkt.ddmmyyyy, pkt.yyyymmdd, pkt.ddmmyyyyDash];
     }
 
     function startPKTClock() {
       const tick = () => {
         const pkt = getPKTDateInfo();
         document.getElementById('pktClockDisplay').textContent = pkt.time12h;
-        document.getElementById('pktDateDisplay').textContent = `${pkt.weekday}, ${pkt.mmddyyyy}`;
-        document.getElementById('liveLogDateLabel').textContent = pkt.mmddyyyy;
-        document.getElementById('tableLogDateLabel').textContent = pkt.mmddyyyy;
-
-        const sundayBanner = document.getElementById('sundayBanner');
-        const overrideChecked = document.getElementById('sundayOverrideCheckbox').checked;
-        const startAttnBtn = document.getElementById('startAttnCamBtn');
-
-        if (pkt.isSunday) {
-          sundayBanner.classList.remove('hidden');
-          startAttnBtn.disabled = !overrideChecked;
-          startAttnBtn.classList.toggle('opacity-50', !overrideChecked);
-          startAttnBtn.classList.toggle('cursor-not-allowed', !overrideChecked);
-        } else {
-          sundayBanner.classList.add('hidden');
-        }
+        document.getElementById('pktDateDisplay').textContent = pkt.ddmmyyyy;
+        document.getElementById('liveListDateLabel').textContent = pkt.ddmmyyyy;
+        document.getElementById('tableLogDateLabel').textContent = pkt.ddmmyyyy;
       };
       tick();
       setInterval(tick, 1000);
     }
 
-    function handleSundayOverride() {
-      const overrideChecked = document.getElementById('sundayOverrideCheckbox').checked;
-      const startAttnBtn = document.getElementById('startAttnCamBtn');
-      startAttnBtn.disabled = !overrideChecked;
-      startAttnBtn.classList.toggle('opacity-50', !overrideChecked);
-      startAttnBtn.classList.toggle('cursor-not-allowed', !overrideChecked);
-      if (!overrideChecked) stopCamera('attendance');
+    // =========================================================================
+    // STORAGE URL & UTILITY HELPERS
+    // =========================================================================
+    function encodeStoragePath(pathStr) {
+      return String(pathStr || '')
+        .replace(/^\/+|\/+$/g, '')
+        .split('/')
+        .map(part => encodeURIComponent(part))
+        .join('/');
     }
 
-    // 3. UI HELPERS (LOADER, CUSTOM MODAL, AUDIO BEEP, TABS)
-    function showLoader(title, subtitle = 'براہ کرم چند لمحے انتظار کریں...') {
+    function resolveStorageUrl(val, defaultBucket) {
+      if (!val) return '';
+      const str = String(val).trim();
+      if (!str) return '';
+      if (str.startsWith('data:') || /^https?:\/\//i.test(str)) return str;
+
+      const clean = str.replace(/^\/+/, '');
+      if (defaultBucket && clean.startsWith(defaultBucket + '/')) {
+        return `${SUPABASE_URL}/storage/v1/object/public/${encodeStoragePath(clean)}`;
+      }
+      if (defaultBucket) {
+        return `${SUPABASE_URL}/storage/v1/object/public/${encodeStoragePath(defaultBucket)}/${encodeStoragePath(clean)}`;
+      }
+      return `${SUPABASE_URL}/storage/v1/object/public/${encodeStoragePath(clean)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatPakPhone(num) {
+      const clean = String(num || '').replace(/\D/g, '');
+      if (!clean) return '';
+      if (clean.startsWith('03')) return '92' + clean.substring(1);
+      if (clean.length === 10 && clean.startsWith('3')) return '92' + clean;
+      return clean;
+    }
+
+    function showLoader(title, subtitle = 'Please wait...') {
       document.getElementById('loaderTitle').textContent = title;
       document.getElementById('loaderSubtitle').textContent = subtitle;
-      document.getElementById('globalLoader').classList.remove('hidden');
+      document.getElementById('globalLoader').style.display = 'flex';
     }
 
     function hideLoader() {
-      document.getElementById('globalLoader').classList.add('hidden');
-    }
-
-    function showModal(title, urduMessage, techDetails = '', isError = false) {
-      const header = document.getElementById('modalHeader');
-      header.className = isError
-        ? 'bg-red-700 text-white px-5 py-4 flex items-center justify-between'
-        : 'bg-school-800 text-white px-5 py-4 flex items-center justify-between';
-
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalUrduMessage').textContent = urduMessage;
-
-      const techEl = document.getElementById('modalMessage');
-      if (techDetails) {
-        techEl.textContent = techDetails;
-        techEl.classList.remove('hidden');
-      } else {
-        techEl.classList.add('hidden');
-      }
-      document.getElementById('customModal').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('customModal').classList.add('hidden');
-    }
-
-    function copySqlSnippet() {
-      const text = document.getElementById('sqlSnippetBox').innerText;
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      showModal('کاپی ہو گیا', 'SQL کوڈ کلپ بورڈ پر کاپی ہو گیا ہے۔ اب اسے Supabase SQL Editor میں پیسٹ کر کے چلائیں۔');
+      document.getElementById('globalLoader').style.display = 'none';
     }
 
     function playSuccessBeep() {
@@ -604,104 +871,115 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.18, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.25);
+        osc.stop(ctx.currentTime + 0.2);
       } catch (e) {}
     }
 
-    function toggleConfigPanel() {
-      document.getElementById('configPanel').classList.toggle('hidden');
+    function getAttendanceMode() {
+      const el = document.querySelector('input[name="attnMode"]:checked');
+      return el ? el.value : 'arrival';
     }
 
-    function switchTab(tab) {
-      stopCamera('enroll');
-      stopCamera('attendance');
-
-      const btns = {
-        enroll: document.getElementById('tabBtnEnroll'),
-        attendance: document.getElementById('tabBtnAttendance'),
-        log: document.getElementById('tabBtnLog')
-      };
-      const secs = {
-        enroll: document.getElementById('enrollSection'),
-        attendance: document.getElementById('attendanceSection'),
-        log: document.getElementById('logSection')
-      };
-
-      Object.keys(btns).forEach(key => {
-        if (key === tab) {
-          btns[key].className = 'py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition bg-school-700 text-white shadow';
-          secs[key].classList.remove('hidden');
-        } else {
-          btns[key].className = 'py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition text-slate-700 hover:bg-school-50';
-          secs[key].classList.add('hidden');
-        }
-      });
-
-      if (tab === 'attendance' || tab === 'log') {
-        loadTodaysAttendance();
-      }
+    function isWhatsAppEnabled() {
+      const el = document.querySelector('input[name="waMode"]:checked');
+      return el ? el.value === 'send' : false;
     }
 
-    // 4. SUPABASE & MULTI-CDN AI MODEL LOADER
     function getActiveSession() {
-      return document.getElementById('activeSessionInput').value.trim() || '2026-2027';
+      return document.getElementById('activeSessionSelect').value || '2026-2027';
     }
 
-    function initSupabase() {
-      const savedUrl = localStorage.getItem('alfaran_supabase_url') || SUPABASE_PROJECT_URL;
-      const savedKey = localStorage.getItem('alfaran_supabase_key') || SUPABASE_KEY;
-      const savedSession = localStorage.getItem('alfaran_active_session') || '2026-2027';
+    // =========================================================================
+    // INITIALIZATION: SUPABASE, INSTITUTE DATA, SESSIONS & AI MODELS
+    // =========================================================================
+    async function initApplication() {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      loadSentCacheFromStorage();
 
-      document.getElementById('supabaseUrlInput').value = savedUrl;
-      document.getElementById('supabaseKeyInput').value = savedKey;
-      document.getElementById('activeSessionInput').value = savedSession;
-      document.getElementById('enrollSessionBadge').textContent = `Session: ${savedSession}`;
+      await Promise.all([
+        loadInstituteData(),
+        loadSessionsList()
+      ]);
 
-      supabaseClient = window.supabase.createClient(savedUrl, savedKey);
-      loadTodaysAttendance();
+      await loadTodaysAttendance();
     }
 
-    function saveSupabaseConfig() {
-      const url = document.getElementById('supabaseUrlInput').value.trim();
-      const key = document.getElementById('supabaseKeyInput').value.trim();
-      const session = getActiveSession();
+    async function loadInstituteData() {
+      try {
+        const { data, error } = await supabaseClient
+          .from(TBL_INSTITUTE)
+          .select('instituteName, waToken, schoolLogo')
+          .order('id', { ascending: true })
+          .limit(1);
 
-      if (!url || !key) {
-        showModal('خرابی', 'براہ کرم Supabase URL اور Key درج کریں۔', '', true);
-        return;
+        if (error) throw error;
+        if (data && data.length > 0) {
+          const inst = data[0];
+          instituteInfo.name = inst.instituteName || 'Institute Attendance';
+          instituteInfo.waToken = (inst.waToken || '').trim();
+          instituteInfo.logo = resolveStorageUrl(inst.schoolLogo, 'Institute Pictures') || inst.schoolLogo || '';
+
+          document.getElementById('hdrSchoolName').textContent = instituteInfo.name;
+          if (instituteInfo.logo) {
+            document.getElementById('hdrSchoolLogo').src = instituteInfo.logo;
+          }
+        }
+      } catch (err) {
+        console.warn('Institute data load warning:', err.message);
+        document.getElementById('hdrSchoolName').textContent = 'Face Attendance System';
       }
+    }
 
-      localStorage.setItem('alfaran_supabase_url', url);
-      localStorage.setItem('alfaran_supabase_key', key);
-      localStorage.setItem('alfaran_active_session', session);
+    async function loadSessionsList() {
+      try {
+        const { data, error } = await supabaseClient
+          .from(TBL_SESSIONS)
+          .select('session')
+          .limit(100);
 
-      initSupabase();
-      showModal('محفوظ ہو گیا', `سیشن ${session} کے ساتھ ڈیٹابیس کنکشن محفوظ ہو گیا ہے۔`);
+        if (error) throw error;
+        const sessions = [...new Set((data || []).map(r => (r.session || '').trim()).filter(Boolean))].sort();
+        if (sessions.length > 0) {
+          const sel = document.getElementById('activeSessionSelect');
+          sel.innerHTML = '';
+          sessions.forEach(s => sel.add(new Option(s, s)));
+          sel.value = sessions[sessions.length - 1];
+          document.getElementById('enrollSessionBadge').textContent = `Session: ${sel.value}`;
+        }
+      } catch (err) {
+        console.warn('Session list load warning:', err.message);
+      }
+    }
+
+    async function onSessionChange() {
+      const sess = getActiveSession();
+      document.getElementById('enrollSessionBadge').textContent = `Session: ${sess}`;
+      stopCamera('attendance');
+      stopCamera('enroll');
+      selectedStudent = null;
+      document.getElementById('studentProfileCard').classList.add('d-none');
+      await loadTodaysAttendance();
     }
 
     async function loadFaceAIModels() {
-      const badge = document.getElementById('aiStatusBadge');
-      const dot = document.getElementById('aiModelDot');
-      const text = document.getElementById('aiModelText');
+      const dot = document.getElementById('aiDot');
+      const text = document.getElementById('aiText');
 
-      // Wait up to 3s if faceapi script is still loading
       let retries = 0;
-      while (typeof faceapi === 'undefined' && retries < 15) {
+      while (typeof faceapi === 'undefined' && retries < 20) {
         await new Promise(r => setTimeout(r, 200));
         retries++;
       }
 
       if (typeof faceapi === 'undefined') {
-        badge.className = 'bg-red-500/20 border border-red-400 rounded-xl px-3.5 py-2 flex items-center gap-2';
-        dot.className = 'w-3 h-3 rounded-full bg-red-500 inline-block';
-        text.className = 'text-xs font-bold text-red-200';
-        text.textContent = 'AI لائبریری لوڈ نہ ہو سکی (انٹرنیٹ چیک کریں)';
+        dot.className = 'status-dot bg-danger';
+        text.textContent = 'AI Library Failed';
         return;
       }
 
@@ -713,34 +991,60 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
             faceapi.nets.faceRecognitionNet.loadFromUri(url)
           ]);
           modelsLoaded = true;
-          badge.className = 'bg-emerald-500/25 border border-emerald-400 rounded-xl px-3.5 py-2 flex items-center gap-2';
-          dot.className = 'w-3 h-3 rounded-full bg-emerald-400 inline-block';
-          text.className = 'text-xs font-extrabold text-emerald-200';
-          text.textContent = 'AI ماڈلز تیار ہیں ✓';
+          dot.className = 'status-dot bg-info';
+          text.textContent = 'AI Models Ready';
           return;
         } catch (err) {
-          console.warn('Model CDN failed, trying fallback:', url, err);
+          console.warn('Model CDN fallback:', url);
         }
       }
 
-      badge.className = 'bg-red-500/20 border border-red-400 rounded-xl px-3.5 py-2 flex items-center gap-2';
-      dot.className = 'w-3 h-3 rounded-full bg-red-500 inline-block';
-      text.className = 'text-xs font-bold text-red-200';
-      text.textContent = 'AI ماڈلز لوڈ نہ ہو سکے';
+      dot.className = 'status-dot bg-danger';
+      text.textContent = 'AI Load Error';
     }
 
-    // 5. MODULE 1: STUDENT SEARCH & FACE ENROLLMENT
+    function switchTab(tab) {
+      stopCamera('enroll');
+      stopCamera('attendance');
+
+      const map = {
+        attendance: { btn: 'tabBtnAttendance', sec: 'attendanceSection' },
+        enroll: { btn: 'tabBtnEnroll', sec: 'enrollSection' },
+        log: { btn: 'tabBtnLog', sec: 'logSection' }
+      };
+
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k].btn).classList.toggle('active', k === tab);
+        document.getElementById(map[k].sec).classList.toggle('d-none', k !== tab);
+      });
+
+      if (tab === 'attendance' || tab === 'log') {
+        loadTodaysAttendance();
+      }
+    }
+
+    function onAttendanceModeChange() {
+      const mode = getAttendanceMode();
+      const label = mode === 'arrival' ? 'Arrival Attendance (Morning)' : 'Departure Attendance (Afternoon)';
+      document.getElementById('lastRecognizedText').textContent = `Active Mode: ${label}`;
+      document.getElementById('lastRecognizedBadge').className = 'badge bg-secondary';
+      document.getElementById('lastRecognizedBadge').textContent = 'Ready';
+    }
+
+    // =========================================================================
+    // TAB 2: STUDENT FACE ENROLLMENT (Saves to Scan Bucket; Preserves Profile Photo)
+    // =========================================================================
     async function fetchStudentForEnrollment(e) {
       if (e) e.preventDefault();
       const studentIdVal = document.getElementById('searchStudentIdInput').value.trim();
       if (!studentIdVal) return;
 
       const activeSession = getActiveSession();
-      showLoader('طالب علم تلاش کیا جا رہا ہے...', `Session: ${activeSession} | ID: ${studentIdVal}`);
+      showLoader('Searching Student', `Session ${activeSession} • ID ${studentIdVal}`);
 
       try {
         const { data, error } = await supabaseClient
-          .from(ENROLLMENT_TABLE)
+          .from(TBL_ENROLLMENT)
           .select('id, "studentID", "studentName", "fatherName", session, class, section, status, photo, face_descriptor')
           .eq('studentID', Number(studentIdVal))
           .eq('session', activeSession)
@@ -752,14 +1056,9 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
 
         if (!data || data.length === 0) {
           selectedStudent = null;
-          document.getElementById('studentProfileCard').classList.add('hidden');
+          document.getElementById('studentProfileCard').classList.add('d-none');
           updateSaveButtonState(false);
-          showModal(
-            'ریکارڈ نہیں ملا',
-            `سیشن ${activeSession} میں سٹوڈنٹ آئی ڈی ${studentIdVal} کا کوئی فعال (Active) ریکارڈ موجود نہیں ہے۔`,
-            `Table: "${ENROLLMENT_TABLE}" | Filter: studentID=${studentIdVal}, session='${activeSession}', status='Active'`,
-            true
-          );
+          Swal.fire('Not Found', `No active student found with ID ${studentIdVal} in session ${activeSession}.`, 'warning');
           return;
         }
 
@@ -768,34 +1067,30 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
         updateSaveButtonState(Boolean(latestEnrollDetection));
       } catch (err) {
         hideLoader();
-        showModal('ڈیٹابیس خرابی', 'طالب علم کا ڈیٹا لانے میں مسئلہ پیش آیا۔', err.message, true);
+        Swal.fire('Error', err.message || 'Unable to fetch student details.', 'error');
       }
     }
 
     function renderStudentProfileCard(student) {
-      document.getElementById('studentProfileCard').classList.remove('hidden');
+      document.getElementById('studentProfileCard').classList.remove('d-none');
       document.getElementById('cardStudentId').textContent = `ID: ${student.studentID}`;
       document.getElementById('cardStudentName').textContent = student.studentName || 'N/A';
       document.getElementById('cardFatherName').textContent = student.fatherName || 'N/A';
       document.getElementById('cardClass').textContent = student.class || '-';
       document.getElementById('cardSection').textContent = student.section || '-';
 
-      const photoEl = document.getElementById('cardExistingPhoto');
+      const photoUrl = resolveStorageUrl(student.photo, BUCKET_PROFILE_PHOTOS);
+      document.getElementById('cardExistingPhoto').src = photoUrl || DEFAULT_AVATAR;
+
       const statusEl = document.getElementById('cardScanStatus');
       const hasDesc = Array.isArray(student.face_descriptor) && student.face_descriptor.length === 128;
 
-      if (student.photo && student.photo.startsWith('http')) {
-        photoEl.src = `${student.photo}?t=${Date.now()}`;
-      } else {
-        photoEl.src = 'https://placehold.co/200x200/e2e8f0/065f46?text=No+Photo';
-      }
-
       if (hasDesc) {
-        statusEl.textContent = 'فیس سکین اسٹیٹس: رجسٹرڈ ہے (چہرہ اور تصویر محفوظ ہیں) ✓';
-        statusEl.className = 'text-xs font-extrabold pt-1.5 text-emerald-700';
+        statusEl.textContent = 'Face Status: Registered';
+        statusEl.className = 'small fw-semibold mt-2 text-success';
       } else {
-        statusEl.textContent = 'فیس سکین اسٹیٹس: ابھی سکین نہیں ہوا (سکین کریں)';
-        statusEl.className = 'text-xs font-bold pt-1.5 text-amber-600';
+        statusEl.textContent = 'Face Status: Not Registered';
+        statusEl.className = 'small fw-semibold mt-2 text-warning';
       }
     }
 
@@ -803,16 +1098,16 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
       const btn = document.getElementById('saveFaceScanBtn');
       if (isReady && selectedStudent) {
         btn.disabled = false;
-        btn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer font-extrabold text-sm shadow-lg ring-4 ring-emerald-500/30 transition flex items-center justify-center gap-2';
+        btn.className = 'btn btn-primary-theme fw-semibold px-4';
       } else {
         btn.disabled = true;
-        btn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold text-sm transition flex items-center justify-center gap-2';
+        btn.className = 'btn btn-secondary fw-semibold px-4';
       }
     }
 
     async function startCamera(mode) {
       if (!modelsLoaded) {
-        showModal('AI ماڈلز لوڈ ہو رہے ہیں', 'براہ کرم چند سیکنڈ انتظار کریں، اوپر ہیڈر میں "AI ماڈلز تیار ہیں" لکھا آنے پر کیمرہ آن کریں۔');
+        Swal.fire('Please Wait', 'Facial recognition models are still loading.', 'info');
         return;
       }
 
@@ -827,23 +1122,23 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
 
         videoEl.srcObject = stream;
         await videoEl.play();
-        placeholderEl.classList.add('hidden');
+        placeholderEl.classList.add('d-none');
 
         if (mode === 'enroll') {
           enrollStream = stream;
           enrollLoopActive = true;
-          document.getElementById('startEnrollCamBtn').classList.add('hidden');
-          document.getElementById('stopEnrollCamBtn').classList.remove('hidden');
+          document.getElementById('startEnrollCamBtn').classList.add('d-none');
+          document.getElementById('stopEnrollCamBtn').classList.remove('d-none');
           runEnrollDetectionLoop();
         } else {
           attnStream = stream;
           attnLoopActive = true;
-          document.getElementById('startAttnCamBtn').classList.add('hidden');
-          document.getElementById('stopAttnCamBtn').classList.remove('hidden');
+          document.getElementById('startAttnCamBtn').classList.add('d-none');
+          document.getElementById('stopAttnCamBtn').classList.remove('d-none');
           runAttendanceDetectionLoop();
         }
       } catch (err) {
-        showModal('کیمرہ آن نہیں ہو سکا', 'براہ کرم براؤزر میں کیمرے کی اجازت (Allow Camera) دیں۔', err.message, true);
+        Swal.fire('Camera Error', 'Please grant camera access permissions in your browser.', 'error');
       }
     }
 
@@ -860,11 +1155,11 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
         const canvas = document.getElementById('enrollOverlay');
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
 
-        document.getElementById('enrollCamPlaceholder').classList.remove('hidden');
-        document.getElementById('startEnrollCamBtn').classList.remove('hidden');
-        document.getElementById('stopEnrollCamBtn').classList.add('hidden');
-        document.getElementById('enrollFaceFeedback').textContent = 'اسٹیٹس: کیمرہ بند کر دیا گیا ہے۔';
-        document.getElementById('enrollFaceFeedback').className = 'text-xs font-bold text-slate-600';
+        document.getElementById('enrollCamPlaceholder').classList.remove('d-none');
+        document.getElementById('startEnrollCamBtn').classList.remove('d-none');
+        document.getElementById('stopEnrollCamBtn').classList.add('d-none');
+        document.getElementById('enrollFaceFeedback').textContent = 'Status: Camera stopped.';
+        document.getElementById('enrollFaceFeedback').className = 'small fw-semibold text-muted';
         updateSaveButtonState(false);
       } else {
         attnLoopActive = false;
@@ -877,18 +1172,17 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
         const canvas = document.getElementById('attnOverlay');
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
 
-        document.getElementById('attnCamPlaceholder').classList.remove('hidden');
-        document.getElementById('startAttnCamBtn').classList.remove('hidden');
-        document.getElementById('stopAttnCamBtn').classList.add('hidden');
+        document.getElementById('attnCamPlaceholder').classList.remove('d-none');
+        document.getElementById('startAttnCamBtn').classList.remove('d-none');
+        document.getElementById('stopAttnCamBtn').classList.add('d-none');
       }
     }
 
-    // Fast & Reliable TinyFaceDetector Loop for Enrollment
     async function runEnrollDetectionLoop() {
       const video = document.getElementById('enrollVideo');
       const canvas = document.getElementById('enrollOverlay');
       const feedbackEl = document.getElementById('enrollFaceFeedback');
-      const detectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 });
+      const detectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.42 });
 
       while (enrollLoopActive) {
         if (video.readyState >= 2 && video.videoWidth > 0) {
@@ -909,34 +1203,33 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
               latestEnrollDetection = detections[0];
               const box = resized[0].detection.box;
 
-              // Draw bright emerald green box + facial landmarks
               ctx.strokeStyle = '#10b981';
-              ctx.lineWidth = 4;
+              ctx.lineWidth = 3;
               ctx.strokeRect(box.x, box.y, box.width, box.height);
               faceapi.draw.drawFaceLandmarks(canvas, resized);
 
               if (selectedStudent) {
-                feedbackEl.textContent = `✓ چہرہ واضح ہے (${selectedStudent.studentName}) — اب سبز بٹن دبا کر محفوظ کریں!`;
-                feedbackEl.className = 'text-xs font-extrabold text-emerald-700';
+                feedbackEl.textContent = `Face locked for ${selectedStudent.studentName}. Ready to save.`;
+                feedbackEl.className = 'small fw-bold text-success';
                 updateSaveButtonState(true);
               } else {
-                feedbackEl.textContent = '✓ چہرہ نظر آ گیا ہے! اب دائیں جانب طالب علم کی ID لکھ کر سرچ کریں۔';
-                feedbackEl.className = 'text-xs font-bold text-amber-600';
+                feedbackEl.textContent = 'Face detected. Please search and select a student first.';
+                feedbackEl.className = 'small fw-semibold text-warning';
                 updateSaveButtonState(false);
               }
             } else if (resized.length > 1) {
               latestEnrollDetection = null;
               updateSaveButtonState(false);
-              feedbackEl.textContent = '⚠️ کیمرے کے سامنے صرف ایک طالب علم کھڑا ہو۔';
-              feedbackEl.className = 'text-xs font-bold text-red-600';
+              feedbackEl.textContent = 'Multiple faces detected. Only one person should be in frame.';
+              feedbackEl.className = 'small fw-semibold text-danger';
             } else {
               latestEnrollDetection = null;
               updateSaveButtonState(false);
-              feedbackEl.textContent = 'چہرہ تلاش کیا جا رہا ہے... کیمرے کی طرف سیدھا دیکھیں۔';
-              feedbackEl.className = 'text-xs font-bold text-slate-600';
+              feedbackEl.textContent = 'Searching for face... Please look straight at the camera.';
+              feedbackEl.className = 'small fw-semibold text-muted';
             }
           } catch (err) {
-            console.warn('Enrollment frame detect error:', err);
+            console.warn('Enrollment frame error:', err);
           }
         }
         await new Promise(r => setTimeout(r, 180));
@@ -945,7 +1238,7 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
 
     async function captureAndSaveStudentFace() {
       if (!selectedStudent || !latestEnrollDetection) {
-        showModal('توجہ فرمائیں', 'پہلے طالب علم تلاش کریں اور چہرہ کیمرے کے سامنے رکھیں۔', '', true);
+        Swal.fire('Incomplete', 'Please select a student and position their face in front of the camera.', 'warning');
         return;
       }
 
@@ -953,89 +1246,73 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
       const studentID = selectedStudent.studentID;
       const descriptorArray = Array.from(latestEnrollDetection.descriptor);
 
-      showLoader('تصویر اور چہرہ محفوظ ہو رہا ہے...', `${selectedStudent.studentName} (ID: ${studentID})`);
+      showLoader('Saving Face Profile', `${selectedStudent.studentName} (ID: ${studentID})`);
 
       try {
-        // 1. Capture snapshot to canvas
+        // 1. Capture snapshot to separate scan storage bucket (NEVER touches original profile photo)
         const snapCanvas = document.createElement('canvas');
         snapCanvas.width = video.videoWidth || 640;
         snapCanvas.height = video.videoHeight || 480;
         snapCanvas.getContext('2d').drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
 
-        const imageBlob = await new Promise(resolve => snapCanvas.toBlob(resolve, 'image/jpeg', 0.92));
+        const imageBlob = await new Promise(resolve => snapCanvas.toBlob(resolve, 'image/jpeg', 0.9));
         const fileName = `${studentID}.jpg`;
 
-        // 2. Upload JPEG to "Scan Picture" bucket
         const { error: uploadError } = await supabaseClient.storage
-          .from(STORAGE_BUCKET)
+          .from(BUCKET_FACE_SCANS)
           .upload(fileName, imageBlob, { contentType: 'image/jpeg', upsert: true });
 
-        if (uploadError) {
-          throw new Error(`Storage Bucket Error (${STORAGE_BUCKET}): ${uploadError.message}`);
-        }
+        if (uploadError) throw uploadError;
 
-        // 3. Get public URL
-        const { data: publicUrlData } = supabaseClient.storage
-          .from(STORAGE_BUCKET)
-          .getPublicUrl(fileName);
-
-        const publicPhotoUrl = publicUrlData.publicUrl;
-
-        // 4. Update "Student _Enrollment" with photo URL & 128-d face_descriptor
+        // 2. Save ONLY the facial descriptor in student record (preserve existing profile photo column)
         const { error: updateError } = await supabaseClient
-          .from(ENROLLMENT_TABLE)
-          .update({
-            photo: publicPhotoUrl,
-            face_descriptor: descriptorArray
-          })
+          .from(TBL_ENROLLMENT)
+          .update({ face_descriptor: descriptorArray })
           .eq('id', selectedStudent.id);
 
-        if (updateError) {
-          throw new Error(`Database Update Error: ${updateError.message}`);
-        }
+        if (updateError) throw updateError;
 
-        selectedStudent.photo = publicPhotoUrl;
         selectedStudent.face_descriptor = descriptorArray;
         renderStudentProfileCard(selectedStudent);
         playSuccessBeep();
         hideLoader();
 
-        showModal(
-          'کامیابی سے محفوظ ہو گیا!',
-          `طالب علم ${selectedStudent.studentName} کا چہرہ اور تصویر کامیابی سے محفوظ ہو گئے ہیں۔`,
-          `Student ID: ${studentID} | File: ${STORAGE_BUCKET}/${fileName} | 128D Face Descriptor Saved`
-        );
+        Swal.fire('Saved', `Facial profile registered successfully for ${selectedStudent.studentName}.`, 'success');
       } catch (err) {
         hideLoader();
-        showModal(
-          'محفوظ کرنے میں خرابی',
-          'تصویر یا فیس نمبرز محفوظ نہیں ہو سکے۔ براہ کرم اوپر "DB & SQL Help" بٹن دبا کر SQL کوڈ Supabase میں چلائیں۔',
-          err.message,
-          true
-        );
+        Swal.fire('Save Failed', err.message || 'Could not save facial profile.', 'error');
       }
     }
 
-    // 6. MODULE 2: LIVE ATTENDANCE MATCHING
+    // =========================================================================
+    // TAB 1: LIVE ATTENDANCE SCANNING (ARRIVAL & DEPARTURE + WHATSAPP)
+    // =========================================================================
     async function startAttendanceSystem() {
       const pkt = getPKTDateInfo();
-      const overrideChecked = document.getElementById('sundayOverrideCheckbox').checked;
-      if (pkt.isSunday && !overrideChecked) {
-        showModal('اتوار کی چھٹی', 'پاکستانی وقت کے مطابق آج اتوار ہے، حاضری بند ہے۔', '', true);
-        return;
+      if (pkt.isSunday) {
+        const res = await Swal.fire({
+          title: 'Sunday Notice',
+          text: 'Today is Sunday in Pakistan Standard Time. Do you still want to open the attendance scanner?',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Open Scanner',
+          cancelButtonText: 'Cancel'
+        });
+        if (!res.isConfirmed) return;
       }
 
       if (!modelsLoaded) {
-        showModal('AI ماڈلز لوڈ ہو رہے ہیں', 'براہ کرم چند سیکنڈ انتظار کریں۔');
+        Swal.fire('Please Wait', 'AI models are still loading.', 'info');
         return;
       }
 
       const activeSession = getActiveSession();
-      showLoader('رجسٹرڈ طلباء لوڈ ہو رہے ہیں...', `Session: ${activeSession}`);
+      showLoader('Loading Registered Profiles', `Session ${activeSession}`);
 
       try {
+        // 1. Fetch active students in current session
         const { data: students, error } = await supabaseClient
-          .from(ENROLLMENT_TABLE)
+          .from(TBL_ENROLLMENT)
           .select('id, "studentID", "studentName", "fatherName", session, class, section, status, photo, face_descriptor')
           .eq('session', activeSession)
           .eq('status', 'Active');
@@ -1044,37 +1321,63 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
 
         registeredStudentsMap.clear();
         const labeledDescriptors = [];
+        const activeIds = [];
 
         (students || []).forEach(st => {
           if (st.studentID && Array.isArray(st.face_descriptor) && st.face_descriptor.length === 128) {
             const sidStr = String(st.studentID);
-            registeredStudentsMap.set(sidStr, st);
+            activeIds.push(sidStr);
+            registeredStudentsMap.set(sidStr, {
+              ...st,
+              profilePhotoUrl: resolveStorageUrl(st.photo, BUCKET_PROFILE_PHOTOS) || DEFAULT_AVATAR,
+              phone: ''
+            });
             labeledDescriptors.push(
               new faceapi.LabeledFaceDescriptors(sidStr, [new Float32Array(st.face_descriptor)])
             );
           }
         });
 
+        // 2. Fetch Guardian phone numbers in batches for WhatsApp alerts
+        if (activeIds.length > 0) {
+          const chunks = [];
+          for (let i = 0; i < activeIds.length; i += 150) {
+            chunks.push(activeIds.slice(i, i + 150));
+          }
+          const guardianResults = await Promise.all(
+            chunks.map(chunk =>
+              supabaseClient
+                .from(TBL_GUARDIANS)
+                .select('studentID, contactNo, whatsAppNo')
+                .in('studentID', chunk.map(Number))
+            )
+          );
+          guardianResults.forEach(res => {
+            (res.data || []).forEach(g => {
+              const st = registeredStudentsMap.get(String(g.studentID));
+              if (st) {
+                st.phone = formatPakPhone(g.whatsAppNo || g.contactNo || '');
+              }
+            });
+          });
+        }
+
         hideLoader();
 
         if (labeledDescriptors.length === 0) {
-          showModal(
-            'کوئی رجسٹرڈ چہرہ نہیں ملا',
-            `سیشن ${activeSession} میں ابھی تک کسی طالب علم کا چہرہ رجسٹر نہیں ہوا۔ پہلے "چہرہ رجسٹریشن" ٹیب میں جا کر چہرے سکین کریں۔`,
-            '',
-            true
-          );
+          Swal.fire('No Registered Faces', `No enrolled facial profiles found for session ${activeSession}. Please enroll students first.`, 'warning');
           return;
         }
 
-        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.52);
-        document.getElementById('enrolledFacesCountBadge').textContent = `${labeledDescriptors.length} Faces Loaded`;
+        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.50);
+        document.getElementById('enrolledFacesCountBadge').textContent = `${labeledDescriptors.length} Registered Faces`;
 
         await loadTodaysAttendance();
+        onAttendanceModeChange();
         await startCamera('attendance');
       } catch (err) {
         hideLoader();
-        showModal('خرابی', 'حاضری سسٹم شروع کرنے میں مسئلہ پیش آیا۔', err.message, true);
+        Swal.fire('Error', err.message || 'Unable to start attendance scanner.', 'error');
       }
     }
 
@@ -1098,146 +1401,434 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+            const mode = getAttendanceMode();
+
             for (const det of resized) {
               const match = faceMatcher.findBestMatch(det.descriptor);
               const box = det.detection.box;
 
               if (match.label !== 'unknown') {
-                const student = registeredStudentsMap.get(match.label);
-                const alreadyPresent = markedTodaySet.has(match.label);
+                const sidStr = match.label;
+                const student = registeredStudentsMap.get(sidStr);
+                const existingRow = attendanceRecordMap.get(sidStr);
 
-                ctx.strokeStyle = alreadyPresent ? '#f59e0b' : '#10b981';
-                ctx.lineWidth = 4;
+                const alreadyDoneForMode = mode === 'arrival'
+                  ? Boolean(existingRow)
+                  : Boolean(existingRow && existingRow.depart_time);
+
+                ctx.strokeStyle = alreadyDoneForMode ? '#d97706' : '#10b981';
+                ctx.lineWidth = 3;
                 ctx.strokeRect(box.x, box.y, box.width, box.height);
 
                 if (student) {
-                  markStudentPresent(student);
+                  processStudentAttendance(student);
                 }
               } else {
-                ctx.strokeStyle = '#ef4444';
-                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2.5;
                 ctx.strokeRect(box.x, box.y, box.width, box.height);
               }
             }
           } catch (err) {
-            console.warn('Attendance loop error:', err);
+            console.warn('Detection frame error:', err);
           }
         }
-        await new Promise(r => setTimeout(r, 250));
+        await new Promise(r => setTimeout(r, 220));
       }
     }
 
-    async function markStudentPresent(student) {
-      const sidStr = String(student.studentID);
-      const bannerEl = document.getElementById('lastRecognizedText');
+    function updateRecognitionBanner(student, statusText, badgeText, badgeClass) {
+      document.getElementById('lastRecognizedPhoto').src = student.profilePhotoUrl || DEFAULT_AVATAR;
+      document.getElementById('lastRecognizedText').textContent = statusText;
+      const badge = document.getElementById('lastRecognizedBadge');
+      badge.className = `badge ${badgeClass}`;
+      badge.textContent = badgeText;
+    }
 
-      if (markedTodaySet.has(sidStr)) {
-        bannerEl.innerHTML = `<span class="text-amber-700">✓ ${student.studentName} (ID: ${sidStr}) — حاضری پہلے ہی لگ چکی ہے</span>`;
+    // Silent, Non-Blocking, Duplicate-Free Attendance Processor
+    async function processStudentAttendance(student) {
+      const sidStr = String(student.studentID);
+      const mode = getAttendanceMode();
+
+      const cachedRow = attendanceRecordMap.get(sidStr);
+      if (mode === 'arrival' && cachedRow) {
+        updateRecognitionBanner(
+          student,
+          `${student.studentName} (ID: ${sidStr}) — Arrival already recorded`,
+          'Recorded',
+          'bg-warning text-dark'
+        );
+        return;
+      }
+      if (mode === 'departure' && cachedRow && cachedRow.depart_time) {
+        updateRecognitionBanner(
+          student,
+          `${student.studentName} (ID: ${sidStr}) — Departure already recorded (${cachedRow.depart_time})`,
+          'Recorded',
+          'bg-warning text-dark'
+        );
         return;
       }
 
-      if (isProcessingAttendance.has(sidStr)) return;
-      isProcessingAttendance.add(sidStr);
+      if (inFlightStudents.has(sidStr)) return;
+      inFlightStudents.add(sidStr);
 
       const pkt = getPKTDateInfo();
       const activeSession = getActiveSession();
+      const dateVariants = getTodayDateVariants();
 
       try {
-        const { data: existing, error: checkErr } = await supabaseClient
-          .from(ATTENDANCE_TABLE)
-          .select('id, arrival_time')
+        // Double-check database for today's date (even if marked by another app)
+        const { data: existingRows, error: checkErr } = await supabaseClient
+          .from(TBL_ATTENDANCE)
+          .select('id, student_id, attn_date, attn_status, arrival_time, depart_time, session, remarks')
           .eq('student_id', Number(student.studentID))
-          .eq('attn_date', pkt.mmddyyyy)
+          .in('attn_date', dateVariants)
           .limit(1);
 
         if (checkErr) throw checkErr;
 
-        if (existing && existing.length > 0) {
-          markedTodaySet.add(sidStr);
-          bannerEl.innerHTML = `<span class="text-amber-700">✓ ${student.studentName} (ID: ${sidStr}) — حاضری پہلے ہی لگ چکی ہے (${existing[0].arrival_time})</span>`;
-          isProcessingAttendance.delete(sidStr);
-          return;
+        const existing = existingRows && existingRows.length > 0 ? existingRows[0] : null;
+
+        if (mode === 'arrival') {
+          if (existing) {
+            attendanceRecordMap.set(sidStr, existing);
+            updateRecognitionBanner(
+              student,
+              `${student.studentName} (ID: ${sidStr}) — Already marked for today`,
+              'Already Marked',
+              'bg-warning text-dark'
+            );
+            return;
+          }
+
+          const uniqueId = Date.now() * 100 + Math.floor(10 + Math.random() * 89);
+          const payload = {
+            id: uniqueId,
+            student_id: Number(student.studentID),
+            attn_date: pkt.ddmmyyyy,
+            attn_status: 'Present',
+            arrival_time: pkt.time12h,
+            depart_time: null,
+            session: activeSession,
+            saveby: 'Face Recognition',
+            timestamp: pkt.fullTimestamp,
+            remarks: `${student.studentName} S/O ${student.fatherName || ''} (${student.class || ''}-${student.section || ''})`
+          };
+
+          const { error: insertErr } = await supabaseClient
+            .from(TBL_ATTENDANCE)
+            .insert([payload]);
+
+          if (insertErr) throw insertErr;
+
+          attendanceRecordMap.set(sidStr, payload);
+          playSuccessBeep();
+          updateRecognitionBanner(
+            student,
+            `${student.studentName} (ID: ${sidStr}) — Arrival at ${pkt.time12h}`,
+            'Arrival Marked',
+            'bg-success'
+          );
+
+          enqueueWhatsAppNotification(student, 'arrival', pkt.ddmmyyyy, pkt.time12h);
+          await loadTodaysAttendance();
+        } else {
+          // DEPARTURE MODE
+          if (existing) {
+            if (existing.depart_time) {
+              attendanceRecordMap.set(sidStr, existing);
+              updateRecognitionBanner(
+                student,
+                `${student.studentName} (ID: ${sidStr}) — Departure already recorded (${existing.depart_time})`,
+                'Already Marked',
+                'bg-warning text-dark'
+              );
+              return;
+            }
+
+            // Update ONLY depart_time on the existing morning record
+            const { error: updateErr } = await supabaseClient
+              .from(TBL_ATTENDANCE)
+              .update({ depart_time: pkt.time12h })
+              .eq('id', existing.id);
+
+            if (updateErr) throw updateErr;
+
+            existing.depart_time = pkt.time12h;
+            attendanceRecordMap.set(sidStr, existing);
+            playSuccessBeep();
+            updateRecognitionBanner(
+              student,
+              `${student.studentName} (ID: ${sidStr}) — Departure at ${pkt.time12h}`,
+              'Departure Updated',
+              'bg-success'
+            );
+
+            enqueueWhatsAppNotification(student, 'departure', existing.attn_date || pkt.ddmmyyyy, pkt.time12h);
+            await loadTodaysAttendance();
+          } else {
+            // No morning record exists yet -> insert single record with Departure time
+            const uniqueId = Date.now() * 100 + Math.floor(10 + Math.random() * 89);
+            const payload = {
+              id: uniqueId,
+              student_id: Number(student.studentID),
+              attn_date: pkt.ddmmyyyy,
+              attn_status: 'Present',
+              arrival_time: null,
+              depart_time: pkt.time12h,
+              session: activeSession,
+              saveby: 'Face Recognition',
+              timestamp: pkt.fullTimestamp,
+              remarks: `${student.studentName} S/O ${student.fatherName || ''} (${student.class || ''}-${student.section || ''})`
+            };
+
+            const { error: insertErr } = await supabaseClient
+              .from(TBL_ATTENDANCE)
+              .insert([payload]);
+
+            if (insertErr) throw insertErr;
+
+            attendanceRecordMap.set(sidStr, payload);
+            playSuccessBeep();
+            updateRecognitionBanner(
+              student,
+              `${student.studentName} (ID: ${sidStr}) — Departure at ${pkt.time12h}`,
+              'Departure Marked',
+              'bg-success'
+            );
+
+            enqueueWhatsAppNotification(student, 'departure', pkt.ddmmyyyy, pkt.time12h);
+            await loadTodaysAttendance();
+          }
         }
-
-        const uniqueBigIntId = Number(`${Date.now()}${Math.floor(10 + Math.random() * 89)}`);
-        const payload = {
-          id: uniqueBigIntId,
-          student_id: Number(student.studentID),
-          attn_date: pkt.mmddyyyy,
-          attn_status: 'Present',
-          arrival_time: pkt.time12h,
-          depart_time: null,
-          session: activeSession,
-          saveby: 'Face Recognition AI',
-          timestamp: pkt.fullTimestamp,
-          remarks: `${student.studentName} S/O ${student.fatherName || ''} (${student.class || ''}-${student.section || ''})`
-        };
-
-        const { error: insertErr } = await supabaseClient
-          .from(ATTENDANCE_TABLE)
-          .insert([payload]);
-
-        if (insertErr) throw insertErr;
-
-        markedTodaySet.add(sidStr);
-        playSuccessBeep();
-        bannerEl.innerHTML = `<span class="text-emerald-700">✅ حاضری لگ گئی: ${student.studentName} (ID: ${sidStr}) — وقت: ${pkt.time12h}</span>`;
-
-        await loadTodaysAttendance();
       } catch (err) {
-        console.error('Insert attendance error:', err);
-        bannerEl.innerHTML = `<span class="text-red-600">خرابی: ${err.message}</span>`;
+        console.error('Attendance processing error:', err);
       } finally {
-        isProcessingAttendance.delete(sidStr);
+        inFlightStudents.delete(sidStr);
       }
     }
 
-    // 7. LOAD & RENDER TODAY'S ATTENDANCE (LIVE LIST & FULL LOG)
+    // =========================================================================
+    // WHATSAPP BACKGROUND QUEUE (Direct WaSenderAPI Fetch & One-Time Delivery)
+    // =========================================================================
+    function getWaCacheKey(dateStr, mode, studentID) {
+      return `${dateStr}|${mode}|${studentID}`;
+    }
+
+    function loadSentCacheFromStorage() {
+      try {
+        const pkt = getPKTDateInfo();
+        const raw = localStorage.getItem('wa_sent_log_' + pkt.yyyymmdd);
+        if (raw) {
+          JSON.parse(raw).forEach(k => waSentCache.add(k));
+        }
+      } catch (e) {}
+    }
+
+    function saveSentKeyToStorage(key) {
+      waSentCache.add(key);
+      try {
+        const pkt = getPKTDateInfo();
+        localStorage.setItem('wa_sent_log_' + pkt.yyyymmdd, JSON.stringify([...waSentCache]));
+      } catch (e) {}
+    }
+
+    function updateWaQueuePill() {
+      const pill = document.getElementById('waQueuePill');
+      const text = document.getElementById('waQueueText');
+      if (waQueue.length > 0 || waWorkerRunning) {
+        pill.classList.remove('d-none');
+        text.textContent = `WhatsApp Queue: ${waQueue.length}`;
+      } else {
+        pill.classList.add('d-none');
+      }
+    }
+
+    function enqueueWhatsAppNotification(student, mode, dateStr, timeStr) {
+      if (!isWhatsAppEnabled()) return;
+      if (!instituteInfo.waToken || !student.phone) return;
+
+      const cacheKey = getWaCacheKey(dateStr, mode, student.studentID);
+      if (waSentCache.has(cacheKey)) return;
+
+      saveSentKeyToStorage(cacheKey);
+
+      const actionTitle = mode === 'arrival' ? 'Arrival Attendance Alert' : 'Departure Attendance Alert';
+      const actionVerb = mode === 'arrival' ? 'has arrived at school.' : 'has departed from school.';
+      const timeLabel = mode === 'arrival' ? 'Arrival Time' : 'Departure Time';
+      const classInfo = [student.class, student.section].filter(Boolean).join('-');
+
+      const messageText =
+        `*${actionTitle}*\n` +
+        `Dear Parent,\n` +
+        `Your child *${student.studentName}* (ID: ${student.studentID}${classInfo ? `, Class: ${classInfo}` : ''}) ${actionVerb}\n\n` +
+        `*Date:* ${dateStr}\n` +
+        `*${timeLabel}:* ${timeStr}\n\n` +
+        `Regards,\n${instituteInfo.name}`;
+
+      waQueue.push({
+        studentID: student.studentID,
+        phone: student.phone,
+        messageText,
+        retries: 0
+      });
+
+      updateWaQueuePill();
+      if (!waWorkerRunning) {
+        processWaQueue();
+      }
+    }
+
+    async function dispatchWhatsAppApi(token, phone, text) {
+      try {
+        const clean = String(phone || '').replace(/\D/g, '');
+        if (!clean || clean.length < 10) {
+          return { status: 'error', code: 400, retryAfter: 0, message: 'Invalid phone number' };
+        }
+        const formatted = clean.startsWith('03')
+          ? '+92' + clean.substring(1)
+          : (clean.startsWith('92') ? '+' + clean : '+' + clean);
+
+        const response = await fetch(WASENDER_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + String(token).trim()
+          },
+          body: JSON.stringify({
+            to: formatted,
+            text: String(text || '')
+          })
+        });
+
+        const json = await response.json().catch(() => ({}));
+        if (response.ok && json.success !== false) {
+          return { status: 'success', messageId: (json.data && json.data.msgId) || json.id || '' };
+        }
+
+        const retryAfter = json.retry_after
+          ? Number(json.retry_after)
+          : (json.data && json.data.retry_after ? Number(json.data.retry_after) : 0);
+
+        return {
+          status: 'error',
+          code: response.status,
+          retryAfter,
+          message: json.message || 'API error'
+        };
+      } catch (err) {
+        return { status: 'error', code: 500, retryAfter: 0, message: err.message || 'Network error' };
+      }
+    }
+
+    async function processWaQueue() {
+      waWorkerRunning = true;
+      updateWaQueuePill();
+
+      while (waQueue.length > 0) {
+        const job = waQueue[0];
+        const res = await dispatchWhatsAppApi(instituteInfo.waToken, job.phone, job.messageText);
+
+        const isRateLimit = res && (res.code === 429 || String(res.message || '').toLowerCase().includes('limit'));
+        if (res && res.status !== 'success' && isRateLimit && job.retries < 2) {
+          job.retries++;
+          const waitMs = res.retryAfter > 0 ? (res.retryAfter + 1) * 1000 : 5000;
+          await new Promise(r => setTimeout(r, waitMs));
+          continue;
+        }
+
+        waQueue.shift();
+        updateWaQueuePill();
+
+        if (waQueue.length > 0) {
+          await new Promise(r => setTimeout(r, WA_SEND_DELAY_MS));
+        }
+      }
+
+      waWorkerRunning = false;
+      updateWaQueuePill();
+    }
+
+    // =========================================================================
+    // LOAD & RENDER TODAY'S ATTENDANCE (LIVE LIST & FULL LOG TABLE)
+    // =========================================================================
     async function loadTodaysAttendance() {
       if (!supabaseClient) return;
-      const pkt = getPKTDateInfo();
-      const activeSession = getActiveSession();
+      const dateVariants = getTodayDateVariants();
 
       try {
         const { data, error } = await supabaseClient
-          .from(ATTENDANCE_TABLE)
-          .select('id, student_id, attn_date, attn_status, arrival_time, remarks, session')
-          .eq('attn_date', pkt.mmddyyyy)
-          .eq('session', activeSession)
+          .from(TBL_ATTENDANCE)
+          .select('id, student_id, attn_date, attn_status, arrival_time, depart_time, remarks, session')
+          .in('attn_date', dateVariants)
           .order('id', { ascending: false });
 
         if (error) throw error;
 
         todaysAttendanceRows = data || [];
-        markedTodaySet.clear();
-        todaysAttendanceRows.forEach(r => markedTodaySet.add(String(r.student_id)));
+        attendanceRecordMap.clear();
+        todaysAttendanceRows.forEach(r => {
+          const key = String(r.student_id);
+          if (!attendanceRecordMap.has(key)) {
+            attendanceRecordMap.set(key, r);
+          }
+        });
 
-        document.getElementById('todayPresentCount').textContent = `حاضر: ${todaysAttendanceRows.length}`;
+        const missingIds = todaysAttendanceRows
+          .map(r => Number(r.student_id))
+          .filter(id => !registeredStudentsMap.has(String(id)));
+
+        if (missingIds.length > 0) {
+          const { data: extraStudents } = await supabaseClient
+            .from(TBL_ENROLLMENT)
+            .select('"studentID", "studentName", "fatherName", class, section, photo')
+            .in('studentID', [...new Set(missingIds)])
+            .eq('session', getActiveSession());
+
+          (extraStudents || []).forEach(st => {
+            registeredStudentsMap.set(String(st.studentID), {
+              ...st,
+              profilePhotoUrl: resolveStorageUrl(st.photo, BUCKET_PROFILE_PHOTOS) || DEFAULT_AVATAR
+            });
+          });
+        }
+
+        document.getElementById('todayPresentCount').textContent = `${todaysAttendanceRows.length} Recorded`;
         renderLiveMarkedCards(todaysAttendanceRows);
         renderAttendanceTable(todaysAttendanceRows);
       } catch (err) {
-        console.error('Load attendance error:', err);
+        console.error('Attendance load error:', err);
       }
     }
 
     function renderLiveMarkedCards(rows) {
       const container = document.getElementById('liveMarkedCardsContainer');
       if (!rows || rows.length === 0) {
-        container.innerHTML = `<div class="py-12 text-center text-xs text-slate-400">آج ابھی تک کوئی حاضری نہیں لگی۔</div>`;
+        container.innerHTML = `<div class="text-center text-muted py-5">No attendance recorded yet today.</div>`;
         return;
       }
 
       container.innerHTML = rows.map(row => {
         const st = registeredStudentsMap.get(String(row.student_id));
+        const photo = st ? st.profilePhotoUrl : DEFAULT_AVATAR;
         const name = st ? st.studentName : (row.remarks || `Student #${row.student_id}`);
-        const cls = st ? `${st.class || ''} ${st.section || ''}` : '';
+        const cls = st ? [st.class, st.section].filter(Boolean).join('-') : '';
+
         return `
-          <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-en text-xs font-extrabold text-school-900" dir="ltr">${name} <span class="text-school-600">(ID: ${row.student_id})</span></div>
-              <div class="text-[11px] text-slate-600">${cls ? `کلاس: ${cls} | ` : ''}وقت: <span class="font-en font-bold" dir="ltr">${row.arrival_time || '-'}</span></div>
+          <div class="feed-item">
+            <div class="d-flex align-items-center gap-2">
+              <img src="${escapeHtml(photo)}" class="avatar-sm" alt="Student" onerror="this.src='${DEFAULT_AVATAR}'" />
+              <div>
+                <div class="fw-bold text-dark">${escapeHtml(name)} <span class="text-muted fw-normal">#${escapeHtml(row.student_id)}</span></div>
+                <div class="small text-muted">
+                  ${cls ? `Class ${escapeHtml(cls)} &bull; ` : ''}
+                  In: <strong>${escapeHtml(row.arrival_time || '--')}</strong>
+                  ${row.depart_time ? ` &bull; Out: <strong>${escapeHtml(row.depart_time)}</strong>` : ''}
+                </div>
+              </div>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold shrink-0">حاضر</span>
+            <span class="badge ${row.depart_time ? 'bg-primary' : 'bg-success'}">${row.depart_time ? 'Completed' : (row.attn_status || 'Present')}</span>
           </div>
         `;
       }).join('');
@@ -1246,24 +1837,27 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
     function renderAttendanceTable(rows) {
       const tbody = document.getElementById('attendanceTableBody');
       if (!rows || rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">آج کا کوئی ریکارڈ موجود نہیں ہے۔</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No attendance records found for today.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(row => {
         const st = registeredStudentsMap.get(String(row.student_id));
+        const photo = st ? st.profilePhotoUrl : DEFAULT_AVATAR;
         const displayName = st
-          ? `${st.studentName} S/O ${st.fatherName || ''} (${st.class || ''}-${st.section || ''})`
+          ? `${st.studentName}${st.fatherName ? ` S/O ${st.fatherName}` : ''} (${[st.class, st.section].filter(Boolean).join('-')})`
           : (row.remarks || `Student #${row.student_id}`);
 
         return `
-          <tr class="hover:bg-school-50 transition">
-            <td class="py-3 px-4 font-en font-extrabold text-slate-800" dir="ltr">${row.student_id}</td>
-            <td class="py-3 px-4 font-en font-bold text-school-900" dir="ltr">${displayName}</td>
-            <td class="py-3 px-4 font-en text-slate-600" dir="ltr">${row.attn_date}</td>
-            <td class="py-3 px-4 font-en font-bold text-slate-700" dir="ltr">${row.arrival_time || '-'}</td>
-            <td class="py-3 px-4 text-center">
-              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">${row.attn_status || 'Present'}</span>
+          <tr>
+            <td><img src="${escapeHtml(photo)}" class="avatar-sm" alt="Photo" onerror="this.src='${DEFAULT_AVATAR}'" /></td>
+            <td class="fw-bold">${escapeHtml(row.student_id)}</td>
+            <td class="fw-semibold text-dark">${escapeHtml(displayName)}</td>
+            <td>${escapeHtml(row.attn_date || '-')}</td>
+            <td>${escapeHtml(row.arrival_time || '--')}</td>
+            <td>${escapeHtml(row.depart_time || '--')}</td>
+            <td class="text-center">
+              <span class="badge ${row.attn_status === 'Absent' ? 'bg-danger' : 'bg-success'}">${escapeHtml(row.attn_status || 'Present')}</span>
             </td>
           </tr>
         `;
@@ -1276,19 +1870,69 @@ WITH CHECK ( bucket_id = 'Scan Picture' );</pre>
         renderAttendanceTable(todaysAttendanceRows);
         return;
       }
-      const filtered = todaysAttendanceRows.filter(r =>
-        String(r.student_id).includes(q) ||
-        (r.remarks && r.remarks.toLowerCase().includes(q))
-      );
+      const filtered = todaysAttendanceRows.filter(r => {
+        const st = registeredStudentsMap.get(String(r.student_id));
+        const name = st ? `${st.studentName} ${st.fatherName} ${st.class} ${st.section}`.toLowerCase() : '';
+        return String(r.student_id).includes(q) ||
+          (r.remarks && r.remarks.toLowerCase().includes(q)) ||
+          name.includes(q);
+      });
       renderAttendanceTable(filtered);
     }
 
-    // 8. INITIALIZE ON LOAD
+    // =========================================================================
+    // BOOTSTRAP APPLICATION
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       startPKTClock();
-      initSupabase();
+      initApplication();
       loadFaceAIModels();
     });
+  </script>
+
+  <!-- Universal Theme Sync (Optional if embedded inside main portal iframe) -->
+  <script>
+    (function() {
+      const APP_THEMES = {
+        'default': { primary: '#047857', dark: '#065f46', teal: '#0d9488', accent: '#10b981', bgStart: '#f8fafc', bgEnd: '#f1f5f9' },
+        'blue':    { primary: '#0284c7', dark: '#0369a1', teal: '#0d9488', accent: '#38bdf8', bgStart: '#f8fafc', bgEnd: '#f0f9ff' },
+        'red':     { primary: '#be123c', dark: '#9f1239', teal: '#e11d48', accent: '#fb7185', bgStart: '#f8fafc', bgEnd: '#fff1f2' },
+        'purple':  { primary: '#7e22ce', dark: '#6b21a8', teal: '#9333ea', accent: '#c084fc', bgStart: '#f8fafc', bgEnd: '#faf5ff' },
+        'orange':  { primary: '#ea580c', dark: '#c2410c', teal: '#f97316', accent: '#fb923c', bgStart: '#f8fafc', bgEnd: '#fff7ed' },
+        'dark':    { primary: '#334155', dark: '#1e293b', teal: '#475569', accent: '#64748b', bgStart: '#f8fafc', bgEnd: '#e2e8f0' }
+      };
+
+      let themeReceived = false;
+      function applyTheme(name) {
+        const t = APP_THEMES[name];
+        if (!t) return;
+        const r = document.documentElement.style;
+        r.setProperty('--green', t.primary);
+        r.setProperty('--green-dark', t.dark);
+        r.setProperty('--green-light', t.accent);
+        r.setProperty('--teal', t.teal);
+        r.setProperty('--bg-start', t.bgStart);
+        r.setProperty('--bg-end', t.bgEnd);
+      }
+
+      window.addEventListener('message', function(e) {
+        if (e.data && e.data.type === 'APP_THEME_CHANGE') {
+          themeReceived = true;
+          applyTheme(e.data.theme);
+        }
+      });
+
+      function requestParentTheme() {
+        var w = window;
+        for (var i = 0; i < 6 && w && w !== w.top; i++) {
+          w = w.parent;
+          try { w.postMessage({ type: 'REQUEST_APP_THEME' }, '*'); } catch (err) {}
+        }
+      }
+
+      requestParentTheme();
+      setTimeout(function() { if (!themeReceived) requestParentTheme(); }, 800);
+    })();
   </script>
 </body>
 </html>
