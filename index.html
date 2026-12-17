@@ -572,7 +572,7 @@
           <div class="surface-card h-100 d-flex flex-column">
             <div class="section-heading">
               <span><i class="fas fa-clipboard-check me-2 text-success"></i>Today's Attendance (<span id="liveListDateLabel">--/--/----</span>)</span>
-              <span id="todayPresentCount" class="badge bg-success">0 Present</span>
+              <span id="todayPresentCount" class="badge bg-success">0 Recorded</span>
             </div>
 
             <div id="liveMarkedCardsContainer" class="live-feed-list flex-grow-1">
@@ -1285,7 +1285,7 @@
     }
 
     // =========================================================================
-    // TAB 1: LIVE ATTENDANCE SCANNING (ARRIVAL & DEPARTURE + WHATSAPP)
+    // TAB 1: LIVE ATTENDANCE SCANNING (ARRIVAL & DEPARTURE + URDU WHATSAPP)
     // =========================================================================
     async function startAttendanceSystem() {
       const pkt = getPKTDateInfo();
@@ -1478,7 +1478,6 @@
       const dateVariants = getTodayDateVariants();
 
       try {
-        // Double-check database for today's date (even if marked by another app)
         const { data: existingRows, error: checkErr } = await supabaseClient
           .from(TBL_ATTENDANCE)
           .select('id, student_id, attn_date, attn_status, arrival_time, depart_time, session, remarks')
@@ -1610,7 +1609,7 @@
     }
 
     // =========================================================================
-    // WHATSAPP BACKGROUND QUEUE (Direct WaSenderAPI Fetch & One-Time Delivery)
+    // WHATSAPP BACKGROUND QUEUE (Urdu Message + English Names & Computer Note)
     // =========================================================================
     function getWaCacheKey(dateStr, mode, studentID) {
       return `${dateStr}|${mode}|${studentID}`;
@@ -1654,18 +1653,24 @@
 
       saveSentKeyToStorage(cacheKey);
 
-      const actionTitle = mode === 'arrival' ? 'Arrival Attendance Alert' : 'Departure Attendance Alert';
-      const actionVerb = mode === 'arrival' ? 'has arrived at school.' : 'has departed from school.';
-      const timeLabel = mode === 'arrival' ? 'Arrival Time' : 'Departure Time';
       const classInfo = [student.class, student.section].filter(Boolean).join('-');
+      const actionTitle = mode === 'arrival'
+        ? 'سکول آمد کی حاضری کی اطلاع'
+        : 'سکول سے روانگی کی حاضری کی اطلاع';
+      const actionPhrase = mode === 'arrival'
+        ? 'کی آج سکول آمد کی حاضری لگ گئی ہے۔'
+        : 'کی آج سکول سے روانگی کی حاضری لگ گئی ہے۔';
+      const timeLabel = mode === 'arrival' ? 'آمد کا وقت' : 'روانگی کا وقت';
 
       const messageText =
-        `*${actionTitle}*\n` +
-        `Dear Parent,\n` +
-        `Your child *${student.studentName}* (ID: ${student.studentID}${classInfo ? `, Class: ${classInfo}` : ''}) ${actionVerb}\n\n` +
-        `*Date:* ${dateStr}\n` +
+        `*${actionTitle}*\n\n` +
+        `محترم والدین،\n` +
+        `اطلاع دی جاتی ہے کہ *${student.studentName}* (آئی ڈی: ${student.studentID}${classInfo ? `، کلاس: ${classInfo}` : ''}) ${actionPhrase}\n\n` +
+        `*تاریخ:* ${dateStr}\n` +
         `*${timeLabel}:* ${timeStr}\n\n` +
-        `Regards,\n${instituteInfo.name}`;
+        `منجانب:\n` +
+        `*${instituteInfo.name}*\n\n` +
+        `_This is a computer-generated message._`;
 
       waQueue.push({
         studentID: student.studentID,
@@ -1890,7 +1895,7 @@
     });
   </script>
 
-  <!-- Universal Theme Sync (Optional if embedded inside main portal iframe) -->
+  <!-- Universal Theme Sync -->
   <script>
     (function() {
       const APP_THEMES = {
