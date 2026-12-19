@@ -694,6 +694,7 @@
           <div class="d-flex align-items-center gap-2">
             <span id="kioskModeBadge" class="badge bg-success">Arrival Attendance</span>
             <span id="kioskSyncBadge" class="badge bg-light text-dark border">Online</span>
+            <span id="kioskWaBadge" class="badge bg-light text-dark border d-none">WA: Ready</span>
           </div>
         </div>
       </div>
@@ -748,9 +749,9 @@
         </button>
       </div>
 
-      <div id="waQueuePill" class="meta-pill d-none">
+      <div id="waQueuePill" class="meta-pill">
         <i class="fab fa-whatsapp text-white"></i>
-        <span id="waQueueText">Queue: 0</span>
+        <span id="waQueueText">WA: Checking...</span>
       </div>
 
       <div class="meta-pill">
@@ -788,6 +789,9 @@
         </button>
         <button onclick="testThankYouVoice()" class="btn btn-outline-secondary btn-sm fw-semibold py-1 px-2">
           <i class="fas fa-volume-up me-1"></i> Test Voice
+        </button>
+        <button onclick="configureWaRelay()" class="btn btn-outline-primary btn-sm fw-semibold py-1 px-2" title="Optional WhatsApp Relay URL if browser blocks CORS">
+          <i class="fab fa-whatsapp me-1"></i> WA Relay
         </button>
       </div>
     </div>
@@ -860,6 +864,8 @@
           </div>
         </div>
       </div>
+
+      <div id="waAlertBanner" class="alert alert-warning d-none py-2 px-3 mb-3 small fw-semibold"></div>
 
       <div class="row g-3">
         <div class="col-lg-5">
@@ -1055,6 +1061,7 @@
     const BUCKET_FACE_SCANS = 'Scan Picture';
 
     const WASENDER_ENDPOINT = 'https://www.wasenderapi.com/api/send-message';
+    const WA_RELAY_STORAGE_KEY = 'std_wa_gas_relay_url';
 
     const MODEL_URLS = [
       'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model',
@@ -1062,7 +1069,7 @@
     ];
 
     const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
-    const WA_SEND_DELAY_MS = 2500;
+    const WA_SEND_DELAY_MS = 1800;
 
     let supabaseClient = null;
     let modelsLoaded = false;
@@ -1094,6 +1101,8 @@
 
     let isSyncingQueue = false;
     let waQueue = [];
+    let waInQueueSet = new Set();
+    let waStatusByStudent = new Map(); // sidStr -> { text, badgeClass }
     let waWorkerRunning = false;
     let waSentCache = new Set();
 
@@ -1343,7 +1352,7 @@
     }
 
     // =========================================================================
-    // STORAGE URL & UTILITY HELPERS
+    // UTILITY HELPERS
     // =========================================================================
     function encodeStoragePath(pathStr) {
       return String(pathStr || '')
@@ -1433,7 +1442,7 @@
     }
 
     // =========================================================================
-    // SERVICE WORKER REGISTRATION & SYNC STATUS UI
+    // SERVICE WORKER & SYNC UI
     // =========================================================================
     function registerOfflineServiceWorker() {
       if ('serviceWorker' in navigator) {
@@ -1520,7 +1529,7 @@
     }
 
     // =========================================================================
-    // INITIALIZATION: SUPABASE + OFFLINE CACHE + SESSIONS
+    // INITIALIZATION
     // =========================================================================
     async function initApplication() {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1534,6 +1543,7 @@
       await loadStudentsIntoMemoryAndCache(false);
       await loadTodaysAttendance();
       await updateSyncStatusUI();
+      updateWaQueuePill();
 
       if (navigator.onLine) {
         syncPendingQueue(false);
@@ -1579,6 +1589,7 @@
         document.getElementById('hdrSchoolLogo').src = info.logo;
         document.getElementById('kioskSchoolLogo').src = info.logo;
       }
+      updateWaQueuePill();
     }
 
     async function loadSessionsList() {
@@ -1933,9 +1944,7 @@
           .from(BUCKET_FACE_SCANS)
           .remove([`${studentID}.jpg`]);
 
-        if (storageErr) {
-          console.warn('Storage remove note:', storageErr.message);
-        }
+        if (storageErr) console.warn('Storage remove note:', storageErr.message);
 
         const { error: dbErr } = await supabaseClient
           .from(TBL_ENROLLMENT)
@@ -2219,6 +2228,7 @@
     function openKioskModalUI() {
       onAttendanceModeChange();
       updateSyncStatusUI();
+      updateWaQueuePill();
       document.getElementById('kioskToastStack').innerHTML = '';
 
       const pill = document.getElementById('kioskAiPill');
@@ -2283,6 +2293,7 @@
 
       Promise.all([
         loadFaceAIModels(),
+        loadInstituteData(),
         loadStudentsIntoMemoryAndCache(false),
         loadTodaysAttendance()
       ]).then(() => {
@@ -2720,8 +2731,38 @@
     }
 
     // =========================================================================
-    // WHATSAPP BACKGROUND QUEUE (Urdu Message + English Names & Computer Note)
+    // INSTANT WHATSAPP QUEUE (With Live Status, Safe Lock, & Optional GAS Relay)
     // =========================================================================
+    function getWaRelayUrl() {
+      return (localStorage.getItem(WA_RELAY_STORAGE_KEY) || '').trim();
+    }
+
+    async function configureWaRelay() {
+      const current = getWaRelayUrl();
+      const res = await Swal.fire({
+        title: 'WhatsApp Relay URL (Optional)',
+        input: 'url',
+        inputValue: current,
+        inputPlaceholder: 'https://script.google.com/macros/s/.../exec',
+        text: 'Leave blank for direct browser sending. Only paste your Google Apps Script Web App URL if direct browser requests are blocked by CORS.',
+        showCancelButton: true,
+        showDenyButton: Boolean(current),
+        denyButtonText: 'Clear Relay',
+        confirmButtonText: 'Save'
+      });
+
+      if (res.isDenied) {
+        localStorage.removeItem(WA_RELAY_STORAGE_KEY);
+        Swal.fire('Cleared', 'Direct WhatsApp sending restored.', 'info');
+      } else if (res.isConfirmed) {
+        const val = (res.value || '').trim();
+        if (val) localStorage.setItem(WA_RELAY_STORAGE_KEY, val);
+        else localStorage.removeItem(WA_RELAY_STORAGE_KEY);
+        document.getElementById('waAlertBanner').classList.add('d-none');
+        Swal.fire('Saved', val ? 'WhatsApp Relay URL saved.' : 'Direct sending enabled.', 'success');
+      }
+    }
+
     function getWaCacheKey(dateStr, mode, studentID) {
       return `std|${dateStr}|${mode}|${studentID}`;
     }
@@ -2747,13 +2788,14 @@
     function pruneDeletedStudentsFromWaCache(activeMap) {
       let changed = false;
       for (const key of Array.from(waSentCache)) {
-        const parts = key.split('|'); // std|date|mode|studentID
+        const parts = key.split('|');
         if (parts.length === 4) {
           const mode = parts[2];
           const sid = parts[3];
           const row = activeMap.get(sid);
           if (!row || (mode === 'departure' && !row.depart_time)) {
             waSentCache.delete(key);
+            waStatusByStudent.delete(sid);
             changed = true;
           }
         }
@@ -2766,25 +2808,58 @@
       }
     }
 
-    function updateWaQueuePill() {
-      const pill = document.getElementById('waQueuePill');
-      const text = document.getElementById('waQueueText');
+    function setStudentWaStatus(sidStr, text, badgeClass) {
+      waStatusByStudent.set(sidStr, { text, badgeClass });
+      renderLiveMarkedCards(todaysAttendanceRows);
+    }
+
+    function updateWaQueuePill(customMsg = '') {
+      const textEl = document.getElementById('waQueueText');
+      const kioskWa = document.getElementById('kioskWaBadge');
+
+      if (customMsg) {
+        textEl.textContent = customMsg;
+        if (kioskWa) {
+          kioskWa.classList.remove('d-none');
+          kioskWa.textContent = customMsg;
+        }
+        return;
+      }
+
       if (waQueue.length > 0 || waWorkerRunning) {
-        pill.classList.remove('d-none');
-        text.textContent = `WhatsApp Queue: ${waQueue.length}`;
+        textEl.textContent = `WA Sending (${waQueue.length})`;
+        if (kioskWa) {
+          kioskWa.classList.remove('d-none');
+          kioskWa.className = 'badge bg-info text-dark';
+          kioskWa.textContent = `WA Sending (${waQueue.length})`;
+        }
+      } else if (!instituteInfo.waToken) {
+        textEl.textContent = 'WA: No API Key';
+        if (kioskWa) kioskWa.classList.add('d-none');
       } else {
-        pill.classList.add('d-none');
+        textEl.textContent = 'WA: Ready';
+        if (kioskWa) kioskWa.classList.add('d-none');
       }
     }
 
     function enqueueWhatsAppNotification(student, mode, dateStr, timeStr, forceFromSync = false) {
       if (!forceFromSync && !isWhatsAppEnabled()) return;
-      if (!navigator.onLine || !instituteInfo.waToken || !student.phone) return;
+      const sidStr = String(student.studentID);
+
+      if (!instituteInfo.waToken) {
+        setStudentWaStatus(sidStr, 'WA: No API Key', 'bg-danger');
+        return;
+      }
+      if (!student.phone) {
+        setStudentWaStatus(sidStr, 'WA: No Phone', 'bg-secondary');
+        return;
+      }
 
       const cacheKey = getWaCacheKey(dateStr, mode, student.studentID);
-      if (waSentCache.has(cacheKey)) return;
+      if (waSentCache.has(cacheKey) || waInQueueSet.has(cacheKey)) return;
 
-      saveSentKeyToStorage(cacheKey);
+      waInQueueSet.add(cacheKey);
+      setStudentWaStatus(sidStr, 'WA: Queued', 'bg-info text-dark');
 
       const classInfo = [student.class, student.section].filter(Boolean).join('-');
       const actionTitle = mode === 'arrival'
@@ -2806,6 +2881,7 @@
         `_This is a computer-generated message._`;
 
       waQueue.push({
+        cacheKey,
         studentID: student.studentID,
         phone: student.phone,
         messageText,
@@ -2818,16 +2894,54 @@
       }
     }
 
-    async function dispatchWhatsAppApi(token, phone, text) {
-      try {
-        const clean = String(phone || '').replace(/\D/g, '');
-        if (!clean || clean.length < 10) {
-          return { status: 'error', code: 400, retryAfter: 0, message: 'Invalid phone number' };
-        }
-        const formatted = clean.startsWith('03')
-          ? '+92' + clean.substring(1)
-          : (clean.startsWith('92') ? '+' + clean : '+' + clean);
+    function isWaRateLimit(res) {
+      if (!res) return false;
+      if (res.code === 429) return true;
+      const msg = String(res.message || '').toLowerCase();
+      return msg.includes('too many') || msg.includes('rate') || msg.includes('wait') || msg.includes('limit') || msg.includes('seconds');
+    }
 
+    async function dispatchWhatsAppApi(token, phone, text) {
+      const clean = String(phone || '').replace(/\D/g, '');
+      if (!clean || clean.length < 10) {
+        return { status: 'error', code: 400, retryAfter: 0, corsBlocked: false, message: 'Invalid phone number' };
+      }
+      const formatted = clean.startsWith('03')
+        ? '+92' + clean.substring(1)
+        : (clean.startsWith('92') ? '+' + clean : '+' + clean);
+
+      const relayUrl = getWaRelayUrl();
+
+      // Use GAS Relay if configured
+      if (relayUrl) {
+        try {
+          const response = await fetch(relayUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              apiToken: String(token).trim(),
+              toPhone: formatted,
+              messageText: String(text || '')
+            })
+          });
+          const json = await response.json().catch(() => ({}));
+          if (json.status === 'success') {
+            return { status: 'success', messageId: json.messageId || '' };
+          }
+          return {
+            status: 'error',
+            code: json.code || response.status,
+            retryAfter: Number(json.retryAfter || 0),
+            corsBlocked: false,
+            message: json.message || 'Relay error'
+          };
+        } catch (err) {
+          return { status: 'error', code: 500, retryAfter: 0, corsBlocked: false, message: err.message || 'Relay network error' };
+        }
+      }
+
+      // Direct WaSenderAPI Call
+      try {
         const response = await fetch(WASENDER_ENDPOINT, {
           method: 'POST',
           headers: {
@@ -2853,33 +2967,64 @@
           status: 'error',
           code: response.status,
           retryAfter,
-          message: json.message || 'API error'
+          corsBlocked: false,
+          message: json.message || `HTTP ${response.status}`
         };
       } catch (err) {
-        return { status: 'error', code: 500, retryAfter: 0, message: err.message || 'Network error' };
+        const msg = String(err && err.message || '');
+        const corsLikely = navigator.onLine && msg.toLowerCase().includes('failed to fetch');
+        return {
+          status: 'error',
+          code: 500,
+          retryAfter: 0,
+          corsBlocked: corsLikely,
+          message: corsLikely ? 'Browser blocked direct API (CORS)' : (msg || 'Network error')
+        };
       }
     }
 
     async function processWaQueue() {
+      if (waWorkerRunning) return;
       waWorkerRunning = true;
       updateWaQueuePill();
 
       while (waQueue.length > 0) {
         if (!navigator.onLine) break;
         const job = waQueue[0];
+        const sidStr = String(job.studentID);
+
+        setStudentWaStatus(sidStr, 'WA: Sending...', 'bg-primary');
         const res = await dispatchWhatsAppApi(instituteInfo.waToken, job.phone, job.messageText);
 
-        const isRateLimit = res && (res.code === 429 || String(res.message || '').toLowerCase().includes('limit'));
-        if (res && res.status !== 'success' && isRateLimit && job.retries < 2) {
+        if (res && res.status === 'success') {
+          // Lock in sent cache ONLY after confirmed success!
+          saveSentKeyToStorage(job.cacheKey);
+          waInQueueSet.delete(job.cacheKey);
+          setStudentWaStatus(sidStr, 'WA: Sent ✓', 'bg-success');
+          waQueue.shift();
+        } else if (isWaRateLimit(res) && job.retries < 4) {
           job.retries++;
           const waitMs = res.retryAfter > 0 ? (res.retryAfter + 1) * 1000 : 5000;
+          setStudentWaStatus(sidStr, `WA: Wait ${Math.round(waitMs / 1000)}s`, 'bg-warning text-dark');
+          updateWaQueuePill(`WA: Waiting ${Math.round(waitMs / 1000)}s...`);
           await new Promise(r => setTimeout(r, waitMs));
           continue;
+        } else {
+          // Failed permanently -> do NOT lock waSentCache so it can retry later if needed
+          waInQueueSet.delete(job.cacheKey);
+          setStudentWaStatus(sidStr, `WA: Failed`, 'bg-danger');
+          const banner = document.getElementById('waAlertBanner');
+          if (res && res.corsBlocked) {
+            banner.innerHTML = `<i class="fas fa-exclamation-triangle me-1"></i> Direct WhatsApp API was blocked by browser CORS. Click <strong>WA Relay</strong> above to add your Google Apps Script URL.`;
+            banner.classList.remove('d-none');
+          } else if (res && res.message) {
+            banner.innerHTML = `<i class="fas fa-exclamation-triangle me-1"></i> WhatsApp Error for ID ${escapeHtml(sidStr)}: ${escapeHtml(res.message)}`;
+            banner.classList.remove('d-none');
+          }
+          waQueue.shift();
         }
 
-        waQueue.shift();
         updateWaQueuePill();
-
         if (waQueue.length > 0) {
           await new Promise(r => setTimeout(r, WA_SEND_DELAY_MS));
         }
@@ -2890,7 +3035,7 @@
     }
 
     // =========================================================================
-    // LOAD & RENDER TODAY'S ATTENDANCE (Server is Truth When Online!)
+    // LOAD & RENDER TODAY'S ATTENDANCE (Server is Truth When Online)
     // =========================================================================
     async function loadTodaysAttendance() {
       const pkt = getPKTDateInfo();
@@ -2930,7 +3075,6 @@
         }
       }
 
-      // Only use cached todayAttendance if offline or server fetch failed
       if (!fetchedFromServer) {
         const cachedRows = await idbGetAll('todayAttendance').catch(() => []);
         cachedRows
@@ -2938,7 +3082,6 @@
           .forEach(r => mergedMap.set(String(r.student_id), r));
       }
 
-      // Overlay any genuinely unsynced offline items from pendingQueue
       const pendingItems = await idbGetAll('pendingQueue').catch(() => []);
       pendingItems
         .filter(item => item.yyyymmdd === pkt.yyyymmdd)
@@ -2960,7 +3103,6 @@
           mergedMap.set(key, row);
         });
 
-      // Replace local todayAttendance cache cleanly when server data was fetched (clears deleted DB rows!)
       if (fetchedFromServer) {
         const freshCacheItems = Array.from(mergedMap.entries()).map(([key, row]) => ({
           ...row,
@@ -2987,7 +3129,8 @@
       }
 
       container.innerHTML = rows.map(row => {
-        const st = registeredStudentsMap.get(String(row.student_id));
+        const sidStr = String(row.student_id);
+        const st = registeredStudentsMap.get(sidStr);
         const photo = st ? st.profilePhotoUrl : DEFAULT_AVATAR;
         const name = st ? st.studentName : (row.remarks || `Student #${row.student_id}`);
         const cls = st ? [st.class, st.section].filter(Boolean).join('-') : '';
@@ -2996,6 +3139,11 @@
         if (row.isPendingSync) {
           statusBadge = `<span class="badge bg-warning text-dark">Pending Sync</span>`;
         }
+
+        const waInfo = waStatusByStudent.get(sidStr);
+        const waBadge = waInfo
+          ? `<span class="badge ${waInfo.badgeClass}" style="font-size:10px;">${escapeHtml(waInfo.text)}</span>`
+          : '';
 
         return `
           <div class="feed-item">
@@ -3010,7 +3158,10 @@
                 </div>
               </div>
             </div>
-            ${statusBadge}
+            <div class="d-flex align-items-center gap-1">
+              ${waBadge}
+              ${statusBadge}
+            </div>
           </div>
         `;
       }).join('');
@@ -3070,6 +3221,9 @@
     window.addEventListener('online', async () => {
       await updateSyncStatusUI();
       await syncPendingQueue(false);
+      if (waQueue.length > 0 && !waWorkerRunning) {
+        processWaQueue();
+      }
     });
 
     window.addEventListener('offline', async () => {
@@ -3079,6 +3233,9 @@
     setInterval(() => {
       if (navigator.onLine) {
         syncPendingQueue(false);
+        if (waQueue.length > 0 && !waWorkerRunning) {
+          processWaQueue();
+        }
       }
     }, 20000);
 
