@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employee Face Recognition Attendance</title>
+  <title>Student Face Recognition Attendance</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#047857" />
 
@@ -297,7 +297,7 @@
       background: var(--green);
     }
 
-    /* Employee Avatar */
+    /* Avatars */
     .avatar-sm {
       width: 38px;
       height: 38px;
@@ -314,6 +314,28 @@
       object-fit: cover;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
+    }
+
+    .saved-scan-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 12px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .saved-scan-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      flex-shrink: 0;
     }
 
     /* Table */
@@ -359,7 +381,7 @@
     }
 
     /* ===================================================================
-       FULL-SCREEN KIOSK SCANNER POPUP
+       FULL-SCREEN KIOSK SCANNER + TRANSPARENT SLIDING CARD OVERLAY
        =================================================================== */
     .kiosk-modal {
       position: fixed;
@@ -378,7 +400,7 @@
     }
 
     .kiosk-topbar {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.96);
       color: #0f172a;
       padding: 10px 20px;
       display: flex;
@@ -386,7 +408,7 @@
       justify-content: space-between;
       gap: 12px;
       border-bottom: 1px solid #e2e8f0;
-      z-index: 10;
+      z-index: 30;
       flex-shrink: 0;
     }
 
@@ -448,123 +470,151 @@
       object-fit: cover;
     }
 
-    .kiosk-bottom-card {
-      background: #ffffff;
-      border-top: 4px solid var(--green);
-      padding: 14px 24px;
-      display: flex;
+    /* Non-blocking AI Warmup Badge on Camera */
+    .kiosk-ai-overlay-pill {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      z-index: 10;
-      flex-shrink: 0;
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+      gap: 8px;
+      pointer-events: none;
     }
 
-    .kiosk-identity {
+    /* Transparent Floating Student Card Stack on Camera */
+    .kiosk-toast-stack {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 360px;
+      max-width: calc(100vw - 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .kiosk-slide-card {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 5px solid #10b981;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #ffffff;
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      transform: translateX(125%);
+      opacity: 0;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .kiosk-slide-card.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .kiosk-slide-card.hide {
+      transform: translateX(125%);
+      opacity: 0;
+    }
+
+    .kiosk-slide-card.is-warning {
+      border-left-color: #f59e0b;
+    }
+
+    .kiosk-slide-avatar {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+    }
+
+    .kiosk-slide-avatar img {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid #38bdf8;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .kiosk-slide-tick {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #ffffff;
+      border: 2px solid rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+    }
+
+    .kiosk-slide-body {
       min-width: 0;
       flex: 1;
     }
 
-    .kiosk-avatar-wrap {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      flex-shrink: 0;
-    }
-
-    .kiosk-avatar-wrap img {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--kiosk-blue);
-      padding: 2px;
-      background: #f8fafc;
-    }
-
-    .kiosk-verified-tick {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--kiosk-blue);
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-    }
-
-    .kiosk-info {
-      min-width: 0;
-    }
-
-    .kiosk-emp-name {
-      font-size: 24px;
+    .kiosk-slide-name {
+      font-size: 16px;
       font-weight: 800;
-      color: #0f172a;
-      line-height: 1.15;
+      color: #ffffff;
+      line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .kiosk-emp-meta {
-      font-size: 14px;
-      font-weight: 600;
-      color: #475569;
-      margin-top: 3px;
+    .kiosk-slide-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 500;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .kiosk-emp-time {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--green);
-      margin-top: 3px;
-    }
-
-    .kiosk-badges {
+    .kiosk-slide-footer {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .kiosk-role-pill {
-      background: var(--kiosk-blue);
-      color: #ffffff;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 11.5px;
       font-weight: 700;
-      font-size: 13px;
-      padding: 6px 18px;
-      border-radius: 8px;
     }
 
-    @media (max-width: 640px) {
-      .kiosk-bottom-card {
-        padding: 12px 14px;
-        gap: 12px;
-      }
-      .kiosk-avatar-wrap, .kiosk-avatar-wrap img {
-        width: 64px;
-        height: 64px;
-      }
-      .kiosk-emp-name {
-        font-size: 18px;
-      }
-      .kiosk-emp-meta, .kiosk-emp-time {
-        font-size: 12.5px;
-      }
-      .kiosk-badges {
-        display: none;
-      }
+    .kiosk-slide-time {
+      color: #6ee7b7;
+    }
+
+    .kiosk-slide-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.24);
+      border: 1px solid rgba(16, 185, 129, 0.6);
+      color: #a7f3d0;
+      font-size: 10.5px;
     }
 
     /* Subtle Loader */
@@ -613,10 +663,9 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- FULL-SCREEN KIOSK SCANNER POPUP                                     -->
+  <!-- FULL-SCREEN KIOSK SCANNER POPUP WITH TRANSPARENT SLIDING CARDS      -->
   <!-- =================================================================== -->
   <div id="kioskScannerModal" class="kiosk-modal" role="dialog" aria-modal="true">
-    <!-- Top Header Bar -->
     <div class="kiosk-topbar">
       <div class="kiosk-brand">
         <img id="kioskSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/167/167707.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/167/167707.png'" />
@@ -644,28 +693,15 @@
     <div class="kiosk-stage">
       <video id="attnVideo" autoplay muted playsinline class="mirror-view"></video>
       <canvas id="attnOverlay" class="mirror-view"></canvas>
-    </div>
 
-    <!-- Bottom Identity Card (Matches Reference Design) -->
-    <div id="kioskBottomCard" class="kiosk-bottom-card">
-      <div class="kiosk-identity">
-        <div class="kiosk-avatar-wrap">
-          <img id="kioskEmpPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Employee Photo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
-          <span id="kioskVerifiedTick" class="kiosk-verified-tick d-none">
-            <i class="fas fa-check"></i>
-          </span>
-        </div>
-        <div class="kiosk-info">
-          <div id="kioskEmpName" class="kiosk-emp-name">Ready to Scan</div>
-          <div id="kioskEmpMeta" class="kiosk-emp-meta">Please look straight at the camera</div>
-          <div id="kioskEmpTime" class="kiosk-emp-time">Waiting for employee...</div>
-        </div>
+      <!-- Non-Blocking Status Pill (Camera opens immediately while models/profiles finish warming up) -->
+      <div id="kioskAiPill" class="kiosk-ai-overlay-pill">
+        <span class="spinner-border spinner-border-sm text-info" role="status"></span>
+        <span id="kioskAiPillText">Initializing face recognition...</span>
       </div>
 
-      <div class="kiosk-badges">
-        <span class="kiosk-role-pill">Employee</span>
-        <span id="kioskSyncStatusTag" class="badge bg-light text-dark border">Live Scanner</span>
-      </div>
+      <!-- Transparent Floating Student Card Stack (Slides in & out smoothly) -->
+      <div id="kioskToastStack" class="kiosk-toast-stack"></div>
     </div>
   </div>
 
@@ -677,17 +713,16 @@
       </div>
       <div>
         <h1 id="hdrSchoolName" class="brand-title">Loading Institute...</h1>
-        <div class="brand-subtitle">Employee Face Recognition Attendance</div>
+        <div class="brand-subtitle">Student Face Recognition Attendance</div>
       </div>
     </div>
 
     <div class="header-meta">
       <div id="aiStatusPill" class="meta-pill">
         <span id="aiDot" class="status-dot bg-warning"></span>
-        <span id="aiText">Loading AI Models...</span>
+        <span id="aiText">Warming AI...</span>
       </div>
 
-      <!-- Network & Offline Sync Indicator -->
       <div id="syncStatusPill" class="meta-pill">
         <span id="netDot" class="status-dot bg-success"></span>
         <span id="syncStatusText">Online</span>
@@ -714,24 +749,31 @@
   <!-- Main Workspace -->
   <main class="container-fluid px-3 pb-4" style="max-width: 1400px;">
 
-    <!-- Navigation Bar -->
+    <!-- Navigation & Session Selector -->
     <div class="nav-tabs-bar">
       <div class="tab-btn-group">
         <button id="tabBtnAttendance" class="tab-btn active" onclick="switchTab('attendance')">
           <i class="fas fa-user-check"></i> Live Attendance
         </button>
         <button id="tabBtnEnroll" class="tab-btn" onclick="switchTab('enroll')">
-          <i class="fas fa-id-badge"></i> Staff Face Enrollment
+          <i class="fas fa-id-card"></i> Face Enrollment
         </button>
         <button id="tabBtnLog" class="tab-btn" onclick="switchTab('log')">
           <i class="fas fa-list-alt"></i> Attendance Log
         </button>
       </div>
 
-      <div class="d-flex align-items-center gap-3 px-2">
-        <span id="offlineCacheInfo" class="small text-muted fw-semibold">Cached Profiles: 0</span>
-        <button onclick="refreshOfflineCache()" class="btn btn-outline-success btn-sm fw-semibold py-1 px-2" title="Refresh offline staff cache">
+      <div class="d-flex align-items-center flex-wrap gap-2 px-2">
+        <label for="activeSessionSelect" class="fw-bold text-muted small mb-0">Session:</label>
+        <select id="activeSessionSelect" class="form-select form-select-sm fw-semibold" style="width: 125px;" onchange="onSessionChange()">
+          <option value="2026-2027">2026-2027</option>
+        </select>
+        <span id="offlineCacheInfo" class="small text-muted fw-semibold ms-1">Cached: 0</span>
+        <button onclick="refreshOfflineCache()" class="btn btn-outline-success btn-sm fw-semibold py-1 px-2">
           <i class="fas fa-sync-alt me-1"></i> Update Cache
+        </button>
+        <button onclick="testThankYouVoice()" class="btn btn-outline-secondary btn-sm fw-semibold py-1 px-2">
+          <i class="fas fa-volume-up me-1"></i> Test Voice
         </button>
       </div>
     </div>
@@ -740,10 +782,8 @@
     <!-- TAB 1: LIVE ATTENDANCE                                              -->
     <!-- =================================================================== -->
     <section id="attendanceSection">
-      <!-- Attendance Mode & WhatsApp Controls -->
       <div class="surface-card mb-3">
         <div class="row g-3 align-items-center">
-          <!-- Attendance Mode Radio Buttons -->
           <div class="col-lg-5">
             <label class="form-label fw-bold text-muted small text-uppercase mb-2">
               <i class="fas fa-clock me-1"></i> Attendance Mode
@@ -772,10 +812,9 @@
             </div>
           </div>
 
-          <!-- WhatsApp Messaging Radio Buttons -->
           <div class="col-lg-5">
             <label class="form-label fw-bold text-muted small text-uppercase mb-2">
-              <i class="fab fa-whatsapp me-1"></i> Employee WhatsApp Notification
+              <i class="fab fa-whatsapp me-1"></i> Parent WhatsApp Notification
             </label>
             <div class="radio-group-box">
               <label class="radio-option">
@@ -784,7 +823,7 @@
                   <span class="radio-circle"></span>
                   <span>
                     <span class="d-block">Send WhatsApp</span>
-                    <small class="text-muted fw-normal">Auto-notify staff once</small>
+                    <small class="text-muted fw-normal">Auto-notify parents once</small>
                   </span>
                 </span>
               </label>
@@ -801,7 +840,6 @@
             </div>
           </div>
 
-          <!-- Launch Full-Screen Kiosk Scanner -->
           <div class="col-lg-2 d-flex flex-column justify-content-end">
             <label class="form-label fw-bold text-muted small text-uppercase mb-2">&nbsp;</label>
             <button id="startAttnCamBtn" onclick="startAttendanceSystem()" class="btn btn-primary-theme w-100 py-2">
@@ -812,7 +850,6 @@
       </div>
 
       <div class="row g-3">
-        <!-- Last Recognized Summary & Kiosk Launch Card -->
         <div class="col-lg-5">
           <div class="surface-card h-100 d-flex flex-column justify-content-between">
             <div>
@@ -825,7 +862,7 @@
                 <i class="fas fa-expand-arrows-alt fa-2x text-success mb-2"></i>
                 <h6 class="fw-bold mb-1">Full-Screen Attendance Scanner</h6>
                 <p class="text-muted small mb-3">
-                  Click <strong>Start Scanner</strong> to open the full-screen face recognition view. Works automatically both online and offline.
+                  Opens instantly with a transparent floating student card on camera and female "Thank you" confirmation.
                 </p>
                 <button onclick="startAttendanceSystem()" class="btn btn-primary-theme px-4 py-2 fw-semibold">
                   <i class="fas fa-play me-1"></i> Open Full-Screen Scanner
@@ -833,11 +870,10 @@
               </div>
             </div>
 
-            <!-- Last Recognized Employee Banner -->
             <div class="p-3 rounded-3 border bg-light d-flex align-items-center gap-3">
-              <img id="lastRecognizedPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-sm" style="width:48px;height:48px;" alt="Employee" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
+              <img id="lastRecognizedPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-sm" style="width:48px;height:48px;" alt="Student" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
               <div class="flex-grow-1">
-                <div class="text-muted small fw-semibold">Last Recognized Employee</div>
+                <div class="text-muted small fw-semibold">Last Recognized Student</div>
                 <div id="lastRecognizedText" class="fw-bold text-dark">Scanner not started yet</div>
               </div>
               <span id="lastRecognizedBadge" class="badge bg-secondary">Idle</span>
@@ -845,7 +881,6 @@
           </div>
         </div>
 
-        <!-- Today's Live Marked List -->
         <div class="col-lg-7">
           <div class="surface-card h-100 d-flex flex-column">
             <div class="section-heading">
@@ -854,7 +889,7 @@
             </div>
 
             <div id="liveMarkedCardsContainer" class="live-feed-list flex-grow-1">
-              <div class="text-center text-muted py-5">No employee attendance recorded yet today.</div>
+              <div class="text-center text-muted py-5">No student attendance recorded yet today.</div>
             </div>
           </div>
         </div>
@@ -862,63 +897,74 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: EMPLOYEE FACE ENROLLMENT                                     -->
+    <!-- TAB 2: STUDENT FACE ENROLLMENT                                      -->
     <!-- =================================================================== -->
     <section id="enrollSection" class="d-none">
       <div class="row g-3">
-        <!-- Left: Search & Profile Card -->
         <div class="col-lg-5">
           <div class="surface-card mb-3">
             <div class="section-heading">
-              <span><i class="fas fa-search me-2 text-success"></i>Find Employee</span>
-              <span class="badge bg-light text-dark border">Staff Directory</span>
+              <span><i class="fas fa-search me-2 text-success"></i>Find Active Student</span>
+              <span id="enrollSessionBadge" class="badge bg-light text-dark border">Session: 2026-2027</span>
             </div>
 
-            <form onsubmit="fetchEmployeeForEnrollment(event)" class="d-flex gap-2">
-              <input id="searchEmpIdInput" type="number" required class="form-control" placeholder="Enter Employee ID (e.g. 101)" />
+            <form onsubmit="fetchStudentForEnrollment(event)" class="d-flex gap-2">
+              <input id="searchStudentIdInput" type="number" required class="form-control" placeholder="Enter Student ID (e.g. 101)" />
               <button type="submit" class="btn btn-primary-theme px-4">Search</button>
             </form>
           </div>
 
-          <!-- Employee Profile Card -->
-          <div id="empProfileCard" class="surface-card d-none">
+          <div id="studentProfileCard" class="surface-card d-none">
             <div class="section-heading">
-              <span>Employee Profile</span>
-              <span id="cardEmpId" class="badge bg-success">ID: --</span>
+              <span>Student Profile</span>
+              <span id="cardStudentId" class="badge bg-success">ID: --</span>
             </div>
 
             <div class="d-flex align-items-center gap-3">
               <img id="cardExistingPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-lg" alt="Profile Photo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
               <div class="flex-grow-1">
-                <h5 id="cardEmpName" class="fw-bold mb-1 text-dark">--</h5>
+                <h5 id="cardStudentName" class="fw-bold mb-1 text-dark">--</h5>
                 <div class="text-muted small mb-2">Father: <strong id="cardFatherName" class="text-dark">--</strong></div>
                 <div class="d-flex flex-wrap gap-2">
-                  <span class="badge bg-light text-dark border">Designation: <span id="cardDesignation">--</span></span>
-                  <span class="badge bg-light text-dark border">Status: <span id="cardEmpStatus">--</span></span>
+                  <span class="badge bg-light text-dark border">Class: <span id="cardClass">--</span></span>
+                  <span class="badge bg-light text-dark border">Section: <span id="cardSection">--</span></span>
                 </div>
                 <div id="cardScanStatus" class="small fw-semibold mt-2 text-warning">Face Status: Not Registered</div>
               </div>
+            </div>
+
+            <!-- Saved Face Scan Preview & Remove Option -->
+            <div id="savedFaceScanBox" class="saved-scan-box d-none">
+              <div class="d-flex align-items-center gap-3">
+                <img id="cardSavedScanPhoto" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="saved-scan-thumb" alt="Saved Face Scan" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" />
+                <div>
+                  <div class="fw-bold text-dark">Saved Face Scan</div>
+                  <div id="savedScanMetaText" class="text-muted small">Previously captured facial image</div>
+                </div>
+              </div>
+              <button type="button" id="removeFaceScanBtn" onclick="removeSavedStudentFace()" class="btn btn-outline-danger btn-sm fw-semibold">
+                <i class="fas fa-trash-alt me-1"></i> Remove
+              </button>
             </div>
           </div>
 
           <div class="surface-card mt-3 bg-light">
             <div class="fw-bold text-dark mb-1"><i class="fas fa-info-circle me-1 text-success"></i> Enrollment Instructions</div>
             <ol class="small text-muted mb-0 ps-3">
-              <li>Internet connection is required when registering a new staff face profile.</li>
-              <li>Search for an employee by their Employee ID and click <strong>Start Camera</strong>.</li>
-              <li>Once a green frame locks onto the face, click <strong>Save Face Scan</strong>.</li>
-              <li>The employee's existing profile photo remains unchanged.</li>
+              <li>Internet connection is required when registering or removing a face profile.</li>
+              <li>Search a student by ID to view their profile and any previously saved face scan.</li>
+              <li>Use <strong>Remove</strong> to delete an old face scan before capturing a new one, or save directly to replace it.</li>
+              <li>The student's original profile photo always remains unchanged.</li>
             </ol>
           </div>
         </div>
 
-        <!-- Right: Enrollment Camera -->
         <div class="col-lg-7">
           <div class="surface-card">
             <div class="section-heading">
               <span><i class="fas fa-camera me-2 text-success"></i>Capture Facial Profile</span>
               <div class="d-flex gap-2">
-                <button id="startEnrollCamBtn" onclick="startCamera('enroll')" class="btn btn-primary-theme btn-sm px-3">
+                <button id="startEnrollCamBtn" onclick="startEnrollCamera()" class="btn btn-primary-theme btn-sm px-3">
                   <i class="fas fa-video me-1"></i> Start Camera
                 </button>
                 <button id="stopEnrollCamBtn" onclick="stopCamera('enroll')" class="btn btn-danger btn-sm px-3 d-none">
@@ -933,13 +979,13 @@
               <div id="enrollCamPlaceholder" class="camera-placeholder">
                 <i class="fas fa-user-circle fa-2x mb-2 text-secondary"></i>
                 <div class="fw-semibold text-white">Camera Inactive</div>
-                <small class="text-secondary mt-1">Click Start Camera to register the employee's face.</small>
+                <small class="text-secondary mt-1">Click Start Camera to register the student's face.</small>
               </div>
             </div>
 
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3 border bg-light">
               <div id="enrollFaceFeedback" class="small fw-semibold text-muted">Status: Waiting for camera...</div>
-              <button id="saveFaceScanBtn" onclick="captureAndSaveEmployeeFace()" disabled class="btn btn-secondary fw-semibold px-4">
+              <button id="saveFaceScanBtn" onclick="captureAndSaveStudentFace()" disabled class="btn btn-secondary fw-semibold px-4">
                 <i class="fas fa-save me-1"></i> Save Face Scan
               </button>
             </div>
@@ -955,11 +1001,11 @@
       <div class="surface-card">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
           <div>
-            <h5 class="fw-bold mb-0">Daily Staff Attendance Record</h5>
+            <h5 class="fw-bold mb-0">Daily Student Attendance Record</h5>
             <small class="text-muted">Date: <strong id="tableLogDateLabel">--/--/----</strong> (Pakistan Standard Time)</small>
           </div>
           <div class="d-flex gap-2">
-            <input id="logSearchInput" type="text" class="form-control form-control-sm" style="width: 240px;" placeholder="Search by ID, Name or Designation..." oninput="filterAttendanceTable()" />
+            <input id="logSearchInput" type="text" class="form-control form-control-sm" style="width: 240px;" placeholder="Search by ID, Name or Class..." oninput="filterAttendanceTable()" />
             <button onclick="loadTodaysAttendance()" class="btn btn-primary-theme btn-sm px-3">
               <i class="fas fa-sync-alt me-1"></i> Refresh
             </button>
@@ -971,8 +1017,8 @@
             <thead class="sticky-top">
               <tr>
                 <th>Photo</th>
-                <th>Emp ID</th>
-                <th>Employee Name &amp; Designation</th>
+                <th>Student ID</th>
+                <th>Student Details</th>
                 <th>Date</th>
                 <th>Arrival Time</th>
                 <th>Departure Time</th>
@@ -995,12 +1041,14 @@
     const SUPABASE_URL = 'https://mhbsvgqmwcsttqkzdmjc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_IMYB4RCSNqQS44h8NHftxQ_2Cu-xBpC';
 
-    const TBL_EMPLOYEES = 'Employee_Sheet';
-    const TBL_EMP_ATTENDANCE = 'Employee_Attendance_Sheet';
+    const TBL_ENROLLMENT = 'Student _Enrollment';
+    const TBL_ATTENDANCE = 'Student_Attendance_Sheet';
     const TBL_INSTITUTE = 'Institute_Data';
+    const TBL_SESSIONS = 'Session_Sheet';
+    const TBL_GUARDIANS = 'Guardian_Details';
 
-    const BUCKET_EMP_PROFILE_PHOTOS = 'Employees Pictures';
-    const BUCKET_EMP_FACE_SCANS = 'Employee Scan Picture';
+    const BUCKET_PROFILE_PHOTOS = 'Students Pictures';
+    const BUCKET_FACE_SCANS = 'Scan Picture';
 
     const WASENDER_ENDPOINT = 'https://www.wasenderapi.com/api/send-message';
 
@@ -1014,12 +1062,13 @@
 
     let supabaseClient = null;
     let modelsLoaded = false;
+    let modelsLoadPromise = null;
 
-    // Institute Info
-    let instituteInfo = { name: 'Institute Staff Portal', waToken: '', logo: '' };
+    // Institute & Session Data
+    let instituteInfo = { name: 'School Portal', waToken: '', logo: '' };
 
     // Enrollment State
-    let selectedEmployee = null;
+    let selectedStudent = null;
     let enrollStream = null;
     let enrollLoopActive = false;
     let latestEnrollDetection = null;
@@ -1028,10 +1077,14 @@
     let attnStream = null;
     let attnLoopActive = false;
     let faceMatcher = null;
-    let registeredEmployeesMap = new Map();
+    let registeredStudentsMap = new Map();
     let attendanceRecordMap = new Map();
-    let inFlightEmployees = new Set();
+    let inFlightStudents = new Set();
     let todaysAttendanceRows = [];
+
+    // Audio & Female Voice State
+    let cachedAudioCtx = null;
+    let availableVoices = [];
 
     // Offline Sync & WhatsApp Queue State
     let isSyncingQueue = false;
@@ -1042,7 +1095,7 @@
     // =========================================================================
     // INDEXEDDB OFFLINE STORAGE MANAGER
     // =========================================================================
-    const IDB_NAME = 'StaffFaceAttendanceOfflineDB';
+    const IDB_NAME = 'StudentFaceAttendanceOfflineDB';
     const IDB_VERSION = 1;
     let idbPromise = null;
 
@@ -1055,8 +1108,8 @@
           if (!db.objectStoreNames.contains('meta')) {
             db.createObjectStore('meta', { keyPath: 'key' });
           }
-          if (!db.objectStoreNames.contains('employees')) {
-            db.createObjectStore('employees', { keyPath: 'emp_id' });
+          if (!db.objectStoreNames.contains('students')) {
+            db.createObjectStore('students', { keyPath: 'studentKey' });
           }
           if (!db.objectStoreNames.contains('todayAttendance')) {
             db.createObjectStore('todayAttendance', { keyPath: 'cacheKey' });
@@ -1144,20 +1197,18 @@
       parts.forEach(p => { map[p.type] = p.value; });
 
       const ddmmyyyy = `${map.day}/${map.month}/${map.year}`;
+      const ddmmyyyyDash = `${map.day}-${map.month}-${map.year}`;
       const yyyymmdd = `${map.year}-${map.month}-${map.day}`;
       const time12h = `${map.hour}:${map.minute}:${map.second} ${map.dayPeriod}`;
       const fullTimestamp = `${ddmmyyyy} ${time12h} PKT`;
       const isSunday = map.weekday === 'Sun';
 
-      return { ddmmyyyy, yyyymmdd, time12h, fullTimestamp, weekday: map.weekday, isSunday };
+      return { ddmmyyyy, ddmmyyyyDash, yyyymmdd, time12h, fullTimestamp, weekday: map.weekday, isSunday };
     }
 
-    function formatDisplayDate(isoOrRaw) {
-      if (!isoOrRaw) return '-';
-      const s = String(isoOrRaw).trim();
-      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
-      return s;
+    function getTodayDateVariants() {
+      const pkt = getPKTDateInfo();
+      return [pkt.ddmmyyyy, pkt.yyyymmdd, pkt.ddmmyyyyDash];
     }
 
     function startPKTClock() {
@@ -1168,12 +1219,134 @@
         document.getElementById('liveListDateLabel').textContent = pkt.ddmmyyyy;
         document.getElementById('tableLogDateLabel').textContent = pkt.ddmmyyyy;
 
-        // Kiosk clock
         document.getElementById('kioskClockTime').textContent = pkt.time12h;
         document.getElementById('kioskClockDate').textContent = `${pkt.ddmmyyyy} (${pkt.weekday})`;
       };
       tick();
       setInterval(tick, 1000);
+    }
+
+    // =========================================================================
+    // PROFESSIONAL FEMALE VOICE ("Thank you") + SOFT RECEPTION CHIME
+    // =========================================================================
+    function loadSpeechVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadSpeechVoices();
+      window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+    }
+
+    function getBestFemaleEnglishVoice() {
+      if (!availableVoices || availableVoices.length === 0) return null;
+
+      const femaleKeywords = [
+        'jenny', 'aria', 'sara', 'michelle', 'sonia', 'libby', 'natasha',
+        'google uk english female', 'google us english', 'samantha', 'ava',
+        'allison', 'victoria', 'karen', 'moira', 'tessa', 'fiona', 'zira',
+        'hazel', 'susan', 'linda', 'catherine', 'female', 'woman'
+      ];
+      const maleKeywords = [
+        'david', 'mark', 'george', 'ryan', 'guy', 'christopher', 'eric',
+        'roger', 'daniel', 'alex', 'richard', 'sean', 'james', 'male',
+        'google uk english male'
+      ];
+
+      const englishVoices = availableVoices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+
+      // 1. Prefer high-quality natural/online or explicit female English voices
+      for (const kw of femaleKeywords) {
+        const match = englishVoices.find(v => v.name.toLowerCase().includes(kw));
+        if (match) return match;
+      }
+
+      // 2. Fallback to any English voice that is not explicitly male
+      const nonMale = englishVoices.find(v => !maleKeywords.some(m => v.name.toLowerCase().includes(m)));
+      return nonMale || englishVoices[0] || null;
+    }
+
+    function unlockAudioAndVoice() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!cachedAudioCtx) cachedAudioCtx = new AudioCtx();
+          if (cachedAudioCtx.state === 'suspended') cachedAudioCtx.resume();
+        }
+      } catch (e) {}
+
+      try {
+        if ('speechSynthesis' in window) {
+          loadSpeechVoices();
+          window.speechSynthesis.resume();
+          const primer = new SpeechSynthesisUtterance('');
+          primer.volume = 0;
+          window.speechSynthesis.speak(primer);
+        }
+      } catch (e) {}
+    }
+
+    function playExecutiveChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!cachedAudioCtx) cachedAudioCtx = new AudioCtx();
+        if (cachedAudioCtx.state === 'suspended') cachedAudioCtx.resume();
+
+        const now = cachedAudioCtx.currentTime;
+        const notes = [1046.5, 1318.51]; // Soft C6 -> E6 executive chime
+        notes.forEach((freq, idx) => {
+          const osc = cachedAudioCtx.createOscillator();
+          const gain = cachedAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.06 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.16);
+          osc.connect(gain);
+          gain.connect(cachedAudioCtx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.17);
+        });
+      } catch (e) {}
+    }
+
+    // Plays soft executive chime + professional female "Thank you" ONLY on first attendance mark
+    function speakThankYou() {
+      playExecutiveChime();
+      try {
+        if (!('speechSynthesis' in window)) return;
+        loadSpeechVoices();
+        window.speechSynthesis.resume();
+
+        const triggerSpeak = () => {
+          const utterance = new SpeechSynthesisUtterance('Thank you.');
+          utterance.lang = 'en-US';
+          utterance.rate = 0.94;
+          utterance.pitch = 1.08;
+          utterance.volume = 1.0;
+
+          const femaleVoice = getBestFemaleEnglishVoice();
+          if (femaleVoice) utterance.voice = femaleVoice;
+
+          window.__activeUtterance = utterance;
+          window.speechSynthesis.speak(utterance);
+        };
+
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          setTimeout(triggerSpeak, 85);
+        } else {
+          setTimeout(triggerSpeak, 110);
+        }
+      } catch (e) {}
+    }
+
+    function testThankYouVoice() {
+      unlockAudioAndVoice();
+      speakThankYou();
     }
 
     // =========================================================================
@@ -1220,12 +1393,6 @@
       return clean;
     }
 
-    function isEmployeeActive(emp) {
-      const st = String(emp.status || emp.emp_status || '').trim().toLowerCase();
-      if (['inactive', 'left', 'resigned', 'terminated', 'dismissed'].includes(st)) return false;
-      return true;
-    }
-
     function isNetworkError(err) {
       if (!navigator.onLine) return true;
       const msg = String(err && (err.message || err) || '').toLowerCase();
@@ -1242,23 +1409,6 @@
       document.getElementById('globalLoader').style.display = 'none';
     }
 
-    function playSuccessBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.14, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.2);
-      } catch (e) {}
-    }
-
     function getAttendanceMode() {
       const el = document.querySelector('input[name="attnMode"]:checked');
       return el ? el.value : 'arrival';
@@ -1269,13 +1419,17 @@
       return el ? el.value === 'send' : false;
     }
 
+    function getActiveSession() {
+      return document.getElementById('activeSessionSelect').value || '2026-2027';
+    }
+
     // =========================================================================
     // SERVICE WORKER REGISTRATION & SYNC STATUS UI
     // =========================================================================
     function registerOfflineServiceWorker() {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(err => {
-          console.warn('Service Worker registration note:', err);
+          console.warn('Service Worker note:', err);
         });
       }
     }
@@ -1306,14 +1460,69 @@
     }
 
     // =========================================================================
-    // INITIALIZATION: SUPABASE + OFFLINE CACHE + AI MODELS
+    // NON-BLOCKING AI MODEL LOADER (Never Blocks Camera Startup)
+    // =========================================================================
+    function loadFaceAIModels() {
+      if (modelsLoadPromise) return modelsLoadPromise;
+
+      modelsLoadPromise = (async () => {
+        const dot = document.getElementById('aiDot');
+        const text = document.getElementById('aiText');
+        const kioskPill = document.getElementById('kioskAiPill');
+        const kioskPillText = document.getElementById('kioskAiPillText');
+
+        let retries = 0;
+        while (typeof faceapi === 'undefined' && retries < 30) {
+          await new Promise(r => setTimeout(r, 150));
+          retries++;
+        }
+
+        if (typeof faceapi === 'undefined') {
+          dot.className = 'status-dot bg-danger';
+          text.textContent = 'AI Library Failed';
+          if (kioskPillText) kioskPillText.textContent = 'AI library failed to load';
+          return false;
+        }
+
+        for (const url of MODEL_URLS) {
+          try {
+            await Promise.all([
+              faceapi.nets.tinyFaceDetector.loadFromUri(url),
+              faceapi.nets.faceLandmark68Net.loadFromUri(url),
+              faceapi.nets.faceRecognitionNet.loadFromUri(url)
+            ]);
+            modelsLoaded = true;
+            dot.className = 'status-dot bg-info';
+            text.textContent = 'AI Models Ready';
+            if (kioskPill) kioskPill.classList.add('d-none');
+            return true;
+          } catch (err) {
+            console.warn('Model CDN fallback:', url);
+          }
+        }
+
+        dot.className = 'status-dot bg-danger';
+        text.textContent = 'AI Load Error';
+        if (kioskPillText) kioskPillText.textContent = 'AI models unavailable';
+        return false;
+      })();
+
+      return modelsLoadPromise;
+    }
+
+    // =========================================================================
+    // INITIALIZATION: SUPABASE + OFFLINE CACHE + SESSIONS
     // =========================================================================
     async function initApplication() {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       loadSentCacheFromStorage();
 
-      await loadInstituteData();
-      await loadEmployeesIntoMemoryAndCache();
+      await Promise.all([
+        loadInstituteData(),
+        loadSessionsList()
+      ]);
+
+      await loadStudentsIntoMemoryAndCache(false);
       await loadTodaysAttendance();
       await updateSyncStatusUI();
 
@@ -1323,7 +1532,6 @@
     }
 
     async function loadInstituteData() {
-      // Load cached institute info first for instant display
       const cachedInst = await idbGet('meta', 'instituteInfo').catch(() => null);
       if (cachedInst && cachedInst.data) {
         applyInstituteInfoToUI(cachedInst.data);
@@ -1342,7 +1550,7 @@
         if (data && data.length > 0) {
           const inst = data[0];
           const info = {
-            name: inst.instituteName || 'Institute Staff Portal',
+            name: inst.instituteName || 'Institute Attendance',
             waToken: (inst.waToken || '').trim(),
             logo: resolveStorageUrl(inst.schoolLogo, 'Institute Pictures') || inst.schoolLogo || ''
           };
@@ -1364,123 +1572,177 @@
       }
     }
 
-    function populateRegisteredEmployeesMap(empList) {
-      registeredEmployeesMap.clear();
-      (empList || []).forEach(emp => {
-        if (!isEmployeeActive(emp)) return;
-        const eidStr = String(emp.emp_id);
-        registeredEmployeesMap.set(eidStr, {
-          ...emp,
-          profilePhotoUrl: emp.profilePhotoUrl || resolveStorageUrl(emp.photo, BUCKET_EMP_PROFILE_PHOTOS) || DEFAULT_AVATAR,
-          phone: emp.phone || formatPakPhone(emp.whatsapp_no || emp.contact_no || '')
-        });
-      });
+    async function loadSessionsList() {
+      const cachedSess = await idbGet('meta', 'sessionsList').catch(() => null);
+      if (cachedSess && Array.isArray(cachedSess.data) && cachedSess.data.length > 0) {
+        applySessionsToDropdown(cachedSess.data);
+      }
 
-      const withFaceCount = Array.from(registeredEmployeesMap.values()).filter(
-        e => Array.isArray(e.face_descriptor) && e.face_descriptor.length === 128
-      ).length;
+      if (!navigator.onLine) return;
 
-      document.getElementById('enrolledFacesCountBadge').textContent = `${withFaceCount} Registered Faces`;
-      document.getElementById('offlineCacheInfo').textContent = `Cached Profiles: ${withFaceCount}`;
+      try {
+        const { data, error } = await supabaseClient
+          .from(TBL_SESSIONS)
+          .select('session')
+          .limit(100);
+
+        if (error) throw error;
+        const sessions = [...new Set((data || []).map(r => (r.session || '').trim()).filter(Boolean))].sort();
+        if (sessions.length > 0) {
+          applySessionsToDropdown(sessions);
+          await idbPut('meta', { key: 'sessionsList', data: sessions });
+        }
+      } catch (err) {
+        console.warn('Session list load warning:', err.message);
+      }
     }
 
-    // Warm Service Worker cache for profile photos so offline kiosk displays them seamlessly
-    function warmProfilePhotosInBackground(empList) {
+    function applySessionsToDropdown(sessions) {
+      const sel = document.getElementById('activeSessionSelect');
+      const prev = sel.value;
+      sel.innerHTML = '';
+      sessions.forEach(s => sel.add(new Option(s, s)));
+      sel.value = sessions.includes(prev) ? prev : sessions[sessions.length - 1];
+      document.getElementById('enrollSessionBadge').textContent = `Session: ${sel.value}`;
+    }
+
+    async function onSessionChange() {
+      const sess = getActiveSession();
+      document.getElementById('enrollSessionBadge').textContent = `Session: ${sess}`;
+      stopCamera('enroll');
+      closeKioskScanner();
+      selectedStudent = null;
+      document.getElementById('studentProfileCard').classList.add('d-none');
+      await loadStudentsIntoMemoryAndCache(false);
+      await loadTodaysAttendance();
+    }
+
+    function buildFaceMatcherFromMap() {
+      const labeledDescriptors = [];
+      registeredStudentsMap.forEach((st, sidStr) => {
+        if (Array.isArray(st.face_descriptor) && st.face_descriptor.length === 128) {
+          labeledDescriptors.push(
+            new faceapi.LabeledFaceDescriptors(sidStr, [new Float32Array(st.face_descriptor)])
+          );
+        }
+      });
+
+      if (labeledDescriptors.length > 0 && typeof faceapi !== 'undefined') {
+        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.50);
+      } else {
+        faceMatcher = null;
+      }
+
+      document.getElementById('enrolledFacesCountBadge').textContent = `${labeledDescriptors.length} Registered Faces`;
+      document.getElementById('offlineCacheInfo').textContent = `Cached: ${labeledDescriptors.length}`;
+    }
+
+    function populateRegisteredStudentsMap(studentList, activeSession) {
+      registeredStudentsMap.clear();
+      (studentList || []).forEach(st => {
+        if (st.session && st.session !== activeSession) return;
+        const sidStr = String(st.studentID);
+        registeredStudentsMap.set(sidStr, {
+          ...st,
+          profilePhotoUrl: st.profilePhotoUrl || resolveStorageUrl(st.photo, BUCKET_PROFILE_PHOTOS) || DEFAULT_AVATAR,
+          phone: st.phone || ''
+        });
+      });
+      buildFaceMatcherFromMap();
+    }
+
+    function warmProfilePhotosInBackground(studentList) {
       if (!navigator.onLine) return;
-      (empList || []).forEach(emp => {
-        const url = emp.profilePhotoUrl;
+      (studentList || []).forEach(st => {
+        const url = st.profilePhotoUrl;
         if (url && url.startsWith('http') && url !== DEFAULT_AVATAR) {
           fetch(url, { mode: 'cors' }).catch(() => {});
         }
       });
     }
 
-    async function loadEmployeesIntoMemoryAndCache(showToast = false) {
-      // 1. Load from IndexedDB immediately so offline works instantaneously
-      const cached = await idbGetAll('employees').catch(() => []);
-      if (cached.length > 0) {
-        populateRegisteredEmployeesMap(cached);
+    async function loadStudentsIntoMemoryAndCache(showToast = false) {
+      const activeSession = getActiveSession();
+
+      // 1. Load cached students immediately for instant startup / offline mode
+      const cachedAll = await idbGetAll('students').catch(() => []);
+      if (cachedAll.length > 0) {
+        populateRegisteredStudentsMap(cachedAll, activeSession);
       }
 
       if (!navigator.onLine) {
-        if (showToast) Swal.fire('Offline Mode', 'Using locally cached employee profiles.', 'info');
+        if (showToast) Swal.fire('Offline Mode', 'Using locally cached student profiles.', 'info');
         return;
       }
 
-      // 2. Refresh from Supabase when online
+      // 2. Refresh from Supabase in background/online
       try {
-        const { data: employees, error } = await supabaseClient
-          .from(TBL_EMPLOYEES)
-          .select('id, emp_id, emp_name, father_name, designation, status, emp_status, contact_no, whatsapp_no, photo, face_descriptor');
+        const { data: students, error } = await supabaseClient
+          .from(TBL_ENROLLMENT)
+          .select('id, "studentID", "studentName", "fatherName", session, class, section, status, photo, face_descriptor')
+          .eq('session', activeSession)
+          .eq('status', 'Active');
 
         if (error) throw error;
 
-        const prepared = (employees || [])
-          .filter(emp => emp.emp_id && isEmployeeActive(emp))
-          .map(emp => ({
-            ...emp,
-            emp_id: Number(emp.emp_id),
-            profilePhotoUrl: resolveStorageUrl(emp.photo, BUCKET_EMP_PROFILE_PHOTOS) || DEFAULT_AVATAR,
-            phone: formatPakPhone(emp.whatsapp_no || emp.contact_no || '')
+        const prepared = (students || [])
+          .filter(st => st.studentID)
+          .map(st => ({
+            ...st,
+            studentKey: `${activeSession}|${st.studentID}`,
+            studentID: Number(st.studentID),
+            profilePhotoUrl: resolveStorageUrl(st.photo, BUCKET_PROFILE_PHOTOS) || DEFAULT_AVATAR,
+            phone: ''
           }));
 
-        await idbClearAndFill('employees', prepared);
-        populateRegisteredEmployeesMap(prepared);
+        // Fetch Guardian numbers in batches of 150
+        const ids = prepared.map(s => s.studentID);
+        if (ids.length > 0) {
+          const chunks = [];
+          for (let i = 0; i < ids.length; i += 150) {
+            chunks.push(ids.slice(i, i + 150));
+          }
+          const guardianResults = await Promise.all(
+            chunks.map(chunk =>
+              supabaseClient
+                .from(TBL_GUARDIANS)
+                .select('studentID, contactNo, whatsAppNo')
+                .in('studentID', chunk)
+            )
+          );
+          const phoneMap = new Map();
+          guardianResults.forEach(res => {
+            (res.data || []).forEach(g => {
+              phoneMap.set(String(g.studentID), formatPakPhone(g.whatsAppNo || g.contactNo || ''));
+            });
+          });
+          prepared.forEach(st => {
+            st.phone = phoneMap.get(String(st.studentID)) || '';
+          });
+        }
+
+        await idbClearAndFill('students', prepared);
+        populateRegisteredStudentsMap(prepared, activeSession);
         warmProfilePhotosInBackground(prepared);
 
         if (showToast) {
-          Swal.fire('Cache Updated', `${prepared.length} staff profiles cached for offline use.`, 'success');
+          Swal.fire('Cache Updated', `${prepared.length} student profiles cached for offline use.`, 'success');
         }
       } catch (err) {
-        console.warn('Could not refresh employees from server (using cache):', err.message);
+        console.warn('Could not refresh students from server (using cache):', err.message);
       }
     }
 
     async function refreshOfflineCache() {
       if (!navigator.onLine) {
-        Swal.fire('Offline', 'Connect to the internet to download updated employee profiles.', 'info');
+        Swal.fire('Offline', 'Connect to the internet to download updated student profiles.', 'info');
         return;
       }
-      showLoader('Updating Offline Cache', 'Downloading staff profiles...');
+      showLoader('Updating Offline Cache', 'Downloading student profiles...');
       await loadInstituteData();
-      await loadEmployeesIntoMemoryAndCache(true);
+      await loadSessionsList();
+      await loadStudentsIntoMemoryAndCache(true);
       hideLoader();
-    }
-
-    async function loadFaceAIModels() {
-      const dot = document.getElementById('aiDot');
-      const text = document.getElementById('aiText');
-
-      let retries = 0;
-      while (typeof faceapi === 'undefined' && retries < 20) {
-        await new Promise(r => setTimeout(r, 200));
-        retries++;
-      }
-
-      if (typeof faceapi === 'undefined') {
-        dot.className = 'status-dot bg-danger';
-        text.textContent = 'AI Library Failed';
-        return;
-      }
-
-      for (const url of MODEL_URLS) {
-        try {
-          await Promise.all([
-            faceapi.nets.tinyFaceDetector.loadFromUri(url),
-            faceapi.nets.faceLandmark68Net.loadFromUri(url),
-            faceapi.nets.faceRecognitionNet.loadFromUri(url)
-          ]);
-          modelsLoaded = true;
-          dot.className = 'status-dot bg-info';
-          text.textContent = 'AI Models Ready';
-          return;
-        } catch (err) {
-          console.warn('Model CDN fallback:', url);
-        }
-      }
-
-      dot.className = 'status-dot bg-danger';
-      text.textContent = 'AI Load Error';
     }
 
     function switchTab(tab) {
@@ -1511,60 +1773,80 @@
     }
 
     // =========================================================================
-    // TAB 2: EMPLOYEE FACE ENROLLMENT (Online Required)
+    // TAB 2: STUDENT FACE ENROLLMENT (Saved Scan Preview + Remove Option)
     // =========================================================================
-    async function fetchEmployeeForEnrollment(e) {
-      if (e) e.preventDefault();
-      if (!navigator.onLine) {
-        Swal.fire('Offline', 'Internet connection is required to look up and enroll a staff face profile.', 'warning');
-        return;
-      }
-
-      const empIdVal = document.getElementById('searchEmpIdInput').value.trim();
-      if (!empIdVal) return;
-
-      showLoader('Searching Employee', `ID ${empIdVal}`);
-
+    async function checkSavedScanPhotoExists(studentID) {
       try {
-        const { data, error } = await supabaseClient
-          .from(TBL_EMPLOYEES)
-          .select('id, emp_id, emp_name, father_name, designation, status, emp_status, contact_no, whatsapp_no, photo, face_descriptor')
-          .eq('emp_id', Number(empIdVal))
-          .limit(1);
+        const targetFile = `${studentID}.jpg`;
+        const { data: files, error } = await supabaseClient.storage
+          .from(BUCKET_FACE_SCANS)
+          .list('', { search: targetFile });
 
-        hideLoader();
-        if (error) throw error;
-
-        if (!data || data.length === 0) {
-          selectedEmployee = null;
-          document.getElementById('empProfileCard').classList.add('d-none');
-          updateSaveButtonState(false);
-          Swal.fire('Not Found', `No employee found with ID ${empIdVal}.`, 'warning');
-          return;
-        }
-
-        selectedEmployee = data[0];
-        renderEmployeeProfileCard(selectedEmployee);
-        updateSaveButtonState(Boolean(latestEnrollDetection));
-      } catch (err) {
-        hideLoader();
-        Swal.fire('Error', err.message || 'Unable to fetch employee details.', 'error');
+        if (error || !files) return false;
+        return files.some(f => f.name === targetFile);
+      } catch (e) {
+        return false;
       }
     }
 
-    function renderEmployeeProfileCard(emp) {
-      document.getElementById('empProfileCard').classList.remove('d-none');
-      document.getElementById('cardEmpId').textContent = `ID: ${emp.emp_id}`;
-      document.getElementById('cardEmpName').textContent = emp.emp_name || 'N/A';
-      document.getElementById('cardFatherName').textContent = emp.father_name || 'N/A';
-      document.getElementById('cardDesignation').textContent = emp.designation || '-';
-      document.getElementById('cardEmpStatus').textContent = emp.status || emp.emp_status || 'Active';
+    async function fetchStudentForEnrollment(e) {
+      if (e) e.preventDefault();
+      if (!navigator.onLine) {
+        Swal.fire('Offline', 'Internet connection is required to look up and enroll a student face profile.', 'warning');
+        return;
+      }
 
-      const photoUrl = resolveStorageUrl(emp.photo, BUCKET_EMP_PROFILE_PHOTOS);
+      const studentIdVal = document.getElementById('searchStudentIdInput').value.trim();
+      if (!studentIdVal) return;
+
+      const activeSession = getActiveSession();
+      showLoader('Searching Student', `Session ${activeSession} • ID ${studentIdVal}`);
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(TBL_ENROLLMENT)
+          .select('id, "studentID", "studentName", "fatherName", session, class, section, status, photo, face_descriptor')
+          .eq('studentID', Number(studentIdVal))
+          .eq('session', activeSession)
+          .eq('status', 'Active')
+          .limit(1);
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          hideLoader();
+          selectedStudent = null;
+          document.getElementById('studentProfileCard').classList.add('d-none');
+          updateSaveButtonState(false);
+          Swal.fire('Not Found', `No active student found with ID ${studentIdVal} in session ${activeSession}.`, 'warning');
+          return;
+        }
+
+        selectedStudent = data[0];
+        const hasScanFile = await checkSavedScanPhotoExists(selectedStudent.studentID);
+        hideLoader();
+
+        renderStudentProfileCard(selectedStudent, hasScanFile);
+        updateSaveButtonState(Boolean(latestEnrollDetection));
+      } catch (err) {
+        hideLoader();
+        Swal.fire('Error', err.message || 'Unable to fetch student details.', 'error');
+      }
+    }
+
+    function renderStudentProfileCard(student, hasScanFile = false) {
+      document.getElementById('studentProfileCard').classList.remove('d-none');
+      document.getElementById('cardStudentId').textContent = `ID: ${student.studentID}`;
+      document.getElementById('cardStudentName').textContent = student.studentName || 'N/A';
+      document.getElementById('cardFatherName').textContent = student.fatherName || 'N/A';
+      document.getElementById('cardClass').textContent = student.class || '-';
+      document.getElementById('cardSection').textContent = student.section || '-';
+
+      const photoUrl = resolveStorageUrl(student.photo, BUCKET_PROFILE_PHOTOS);
       document.getElementById('cardExistingPhoto').src = photoUrl || DEFAULT_AVATAR;
 
       const statusEl = document.getElementById('cardScanStatus');
-      const hasDesc = Array.isArray(emp.face_descriptor) && emp.face_descriptor.length === 128;
+      const hasDesc = Array.isArray(student.face_descriptor) && student.face_descriptor.length === 128;
 
       if (hasDesc) {
         statusEl.textContent = 'Face Status: Registered';
@@ -1573,11 +1855,83 @@
         statusEl.textContent = 'Face Status: Not Registered';
         statusEl.className = 'small fw-semibold mt-2 text-warning';
       }
+
+      const scanBox = document.getElementById('savedFaceScanBox');
+      const scanImg = document.getElementById('cardSavedScanPhoto');
+      const scanMeta = document.getElementById('savedScanMetaText');
+
+      if (hasScanFile || hasDesc) {
+        scanBox.classList.remove('d-none');
+        if (hasScanFile) {
+          const { data: pubData } = supabaseClient.storage
+            .from(BUCKET_FACE_SCANS)
+            .getPublicUrl(`${student.studentID}.jpg`);
+          scanImg.src = `${pubData.publicUrl}?t=${Date.now()}`;
+          scanMeta.textContent = hasDesc
+            ? 'Face scan photo & facial profile active'
+            : 'Scan photo found (facial data pending)';
+        } else {
+          scanImg.src = DEFAULT_AVATAR;
+          scanMeta.textContent = 'Facial profile registered (no scan snapshot)';
+        }
+      } else {
+        scanBox.classList.add('d-none');
+      }
+    }
+
+    async function removeSavedStudentFace() {
+      if (!navigator.onLine) {
+        Swal.fire('Offline', 'Internet connection is required to remove a saved face scan.', 'warning');
+        return;
+      }
+      if (!selectedStudent) return;
+
+      const confirmRes = await Swal.fire({
+        title: 'Remove Saved Face?',
+        text: `This will delete the previously scanned face photo and facial data for ${selectedStudent.studentName} (ID: ${selectedStudent.studentID}) so you can capture a new one.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'Yes, Remove',
+        cancelButtonText: 'Cancel'
+      });
+
+      if (!confirmRes.isConfirmed) return;
+
+      const studentID = selectedStudent.studentID;
+      showLoader('Removing Saved Face', `${selectedStudent.studentName} (ID: ${studentID})`);
+
+      try {
+        const { error: storageErr } = await supabaseClient.storage
+          .from(BUCKET_FACE_SCANS)
+          .remove([`${studentID}.jpg`]);
+
+        if (storageErr) {
+          console.warn('Storage remove note:', storageErr.message);
+        }
+
+        const { error: dbErr } = await supabaseClient
+          .from(TBL_ENROLLMENT)
+          .update({ face_descriptor: null })
+          .eq('id', selectedStudent.id);
+
+        if (dbErr) throw dbErr;
+
+        selectedStudent.face_descriptor = null;
+        renderStudentProfileCard(selectedStudent, false);
+        await loadStudentsIntoMemoryAndCache(false);
+        hideLoader();
+
+        Swal.fire('Removed', 'Previous face scan removed. You can now capture and save a new face scan.', 'success');
+      } catch (err) {
+        hideLoader();
+        Swal.fire('Remove Failed', err.message || 'Could not remove saved face scan.', 'error');
+      }
     }
 
     function updateSaveButtonState(isReady) {
       const btn = document.getElementById('saveFaceScanBtn');
-      if (isReady && selectedEmployee) {
+      if (isReady && selectedStudent) {
         btn.disabled = false;
         btn.className = 'btn btn-primary-theme fw-semibold px-4';
       } else {
@@ -1586,14 +1940,10 @@
       }
     }
 
-    async function startCamera(mode) {
-      if (!modelsLoaded) {
-        Swal.fire('Please Wait', 'Facial recognition models are still loading.', 'info');
-        return false;
-      }
-
-      const videoEl = mode === 'enroll' ? document.getElementById('enrollVideo') : document.getElementById('attnVideo');
-      const placeholderEl = mode === 'enroll' ? document.getElementById('enrollCamPlaceholder') : null;
+    // Open Enrollment Camera Immediately (Never Blocked by AI Model Loading)
+    async function startEnrollCamera() {
+      const videoEl = document.getElementById('enrollVideo');
+      const placeholderEl = document.getElementById('enrollCamPlaceholder');
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -1603,23 +1953,15 @@
 
         videoEl.srcObject = stream;
         await videoEl.play();
-        if (placeholderEl) placeholderEl.classList.add('d-none');
+        placeholderEl.classList.add('d-none');
 
-        if (mode === 'enroll') {
-          enrollStream = stream;
-          enrollLoopActive = true;
-          document.getElementById('startEnrollCamBtn').classList.add('d-none');
-          document.getElementById('stopEnrollCamBtn').classList.remove('d-none');
-          runEnrollDetectionLoop();
-        } else {
-          attnStream = stream;
-          attnLoopActive = true;
-          runAttendanceDetectionLoop();
-        }
-        return true;
+        enrollStream = stream;
+        enrollLoopActive = true;
+        document.getElementById('startEnrollCamBtn').classList.add('d-none');
+        document.getElementById('stopEnrollCamBtn').classList.remove('d-none');
+        runEnrollDetectionLoop();
       } catch (err) {
         Swal.fire('Camera Error', 'Please grant camera access permissions in your browser.', 'error');
-        return false;
       }
     }
 
@@ -1659,9 +2001,17 @@
       const video = document.getElementById('enrollVideo');
       const canvas = document.getElementById('enrollOverlay');
       const feedbackEl = document.getElementById('enrollFaceFeedback');
-      const detectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.42 });
 
       while (enrollLoopActive) {
+        if (!modelsLoaded) {
+          feedbackEl.textContent = 'Camera active • Warming up face recognition models...';
+          feedbackEl.className = 'small fw-semibold text-info';
+          await new Promise(r => setTimeout(r, 200));
+          continue;
+        }
+
+        const detectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.42 });
+
         if (video.readyState >= 2 && video.videoWidth > 0) {
           try {
             const displaySize = { width: video.videoWidth, height: video.videoHeight };
@@ -1681,12 +2031,12 @@
               drawCornerBrackets(ctx, resized[0].detection.box, '#10b981', 4);
               faceapi.draw.drawFaceLandmarks(canvas, resized);
 
-              if (selectedEmployee) {
-                feedbackEl.textContent = `Face locked for ${selectedEmployee.emp_name}. Ready to save.`;
+              if (selectedStudent) {
+                feedbackEl.textContent = `Face locked for ${selectedStudent.studentName}. Ready to save.`;
                 feedbackEl.className = 'small fw-bold text-success';
                 updateSaveButtonState(true);
               } else {
-                feedbackEl.textContent = 'Face detected. Please search and select an employee first.';
+                feedbackEl.textContent = 'Face detected. Please search and select a student first.';
                 feedbackEl.className = 'small fw-semibold text-warning';
                 updateSaveButtonState(false);
               }
@@ -1705,25 +2055,25 @@
             console.warn('Enrollment frame error:', err);
           }
         }
-        await new Promise(r => setTimeout(r, 180));
+        await new Promise(r => setTimeout(r, 160));
       }
     }
 
-    async function captureAndSaveEmployeeFace() {
+    async function captureAndSaveStudentFace() {
       if (!navigator.onLine) {
         Swal.fire('Offline', 'Internet connection is required to save a new face scan.', 'warning');
         return;
       }
-      if (!selectedEmployee || !latestEnrollDetection) {
-        Swal.fire('Incomplete', 'Please select an employee and position their face in front of the camera.', 'warning');
+      if (!selectedStudent || !latestEnrollDetection) {
+        Swal.fire('Incomplete', 'Please select a student and position their face in front of the camera.', 'warning');
         return;
       }
 
       const video = document.getElementById('enrollVideo');
-      const empID = selectedEmployee.emp_id;
+      const studentID = selectedStudent.studentID;
       const descriptorArray = Array.from(latestEnrollDetection.descriptor);
 
-      showLoader('Saving Face Profile', `${selectedEmployee.emp_name} (ID: ${empID})`);
+      showLoader('Saving Face Profile', `${selectedStudent.studentName} (ID: ${studentID})`);
 
       try {
         const snapCanvas = document.createElement('canvas');
@@ -1732,28 +2082,28 @@
         snapCanvas.getContext('2d').drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
 
         const imageBlob = await new Promise(resolve => snapCanvas.toBlob(resolve, 'image/jpeg', 0.9));
-        const fileName = `${empID}.jpg`;
+        const fileName = `${studentID}.jpg`;
 
         const { error: uploadError } = await supabaseClient.storage
-          .from(BUCKET_EMP_FACE_SCANS)
+          .from(BUCKET_FACE_SCANS)
           .upload(fileName, imageBlob, { contentType: 'image/jpeg', upsert: true });
 
         if (uploadError) throw uploadError;
 
         const { error: updateError } = await supabaseClient
-          .from(TBL_EMPLOYEES)
+          .from(TBL_ENROLLMENT)
           .update({ face_descriptor: descriptorArray })
-          .eq('id', selectedEmployee.id);
+          .eq('id', selectedStudent.id);
 
         if (updateError) throw updateError;
 
-        selectedEmployee.face_descriptor = descriptorArray;
-        renderEmployeeProfileCard(selectedEmployee);
-        await loadEmployeesIntoMemoryAndCache(false);
-        playSuccessBeep();
+        selectedStudent.face_descriptor = descriptorArray;
+        renderStudentProfileCard(selectedStudent, true);
+        await loadStudentsIntoMemoryAndCache(false);
+        playExecutiveChime();
         hideLoader();
 
-        Swal.fire('Saved', `Facial profile registered successfully for ${selectedEmployee.emp_name}.`, 'success');
+        Swal.fire('Saved', `Facial profile registered successfully for ${selectedStudent.studentName}.`, 'success');
       } catch (err) {
         hideLoader();
         Swal.fire('Save Failed', err.message || 'Could not save facial profile.', 'error');
@@ -1761,7 +2111,7 @@
     }
 
     // =========================================================================
-    // FULL-SCREEN KIOSK SCANNER (Works Online & Offline)
+    // FULL-SCREEN KIOSK + TRANSPARENT SLIDING STUDENT CARD (NON-BLOCKING)
     // =========================================================================
     function drawCornerBrackets(ctx, box, color = '#0284c7', lineWidth = 5) {
       const len = Math.max(18, Math.min(box.width, box.height) * 0.24);
@@ -1772,29 +2122,80 @@
       ctx.lineCap = 'round';
       ctx.beginPath();
 
-      // Top-Left
       ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
-      // Top-Right
       ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
-      // Bottom-Left
       ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h); ctx.lineTo(x + len, y + h);
-      // Bottom-Right
       ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len);
 
       ctx.stroke();
     }
 
+    // Spawns transparent student card on camera that smoothly slides out after 3.2s
+    const toastThrottleMap = new Map();
+    function showTransparentSlideCard(student, timeText, badgeLabel, isWarning = false) {
+      const sidStr = String(student.studentID);
+      const now = Date.now();
+      // Avoid repeating duplicate warning toast too frequently while face stays in frame
+      if (isWarning) {
+        const last = toastThrottleMap.get(sidStr) || 0;
+        if (now - last < 5000) return;
+      }
+      toastThrottleMap.set(sidStr, now);
+
+      const stack = document.getElementById('kioskToastStack');
+      if (!stack) return;
+
+      // Limit visible stacked cards to 3 so screen remains clean
+      while (stack.children.length >= 3) {
+        stack.lastElementChild.remove();
+      }
+
+      const classInfo = [student.class, student.section].filter(Boolean).join('-');
+      const card = document.createElement('div');
+      card.className = `kiosk-slide-card${isWarning ? ' is-warning' : ''}`;
+      card.innerHTML = `
+        <div class="kiosk-slide-avatar">
+          <img src="${escapeHtml(student.profilePhotoUrl || DEFAULT_AVATAR)}" alt="Student" onerror="this.src='${DEFAULT_AVATAR}'" />
+          <span class="kiosk-slide-tick" style="background:${isWarning ? '#f59e0b' : '#10b981'};">
+            <i class="fas ${isWarning ? 'fa-info' : 'fa-check'}"></i>
+          </span>
+        </div>
+        <div class="kiosk-slide-body">
+          <div class="kiosk-slide-name">${escapeHtml(student.studentName || 'Student')}</div>
+          <div class="kiosk-slide-sub">
+            ID: ${escapeHtml(student.studentID)}${classInfo ? ` &bull; Class ${escapeHtml(classInfo)}` : ''}${student.fatherName ? ` &bull; S/O ${escapeHtml(student.fatherName)}` : ''}
+          </div>
+          <div class="kiosk-slide-footer">
+            <span class="kiosk-slide-time" style="color:${isWarning ? '#fcd34d' : '#6ee7b7'};">${escapeHtml(timeText)}</span>
+            <span class="kiosk-slide-badge" style="${isWarning ? 'background:rgba(245,158,11,0.22);border-color:rgba(245,158,11,0.6);color:#fde68a;' : ''}">${escapeHtml(badgeLabel)}</span>
+          </div>
+        </div>
+      `;
+
+      stack.prepend(card);
+      requestAnimationFrame(() => {
+        card.classList.add('show');
+      });
+
+      setTimeout(() => {
+        card.classList.remove('show');
+        card.classList.add('hide');
+        setTimeout(() => card.remove(), 420);
+      }, 3200);
+    }
+
     function openKioskModalUI() {
       onAttendanceModeChange();
       updateSyncStatusUI();
-      document.getElementById('kioskEmpPhoto').src = DEFAULT_AVATAR;
-      document.getElementById('kioskVerifiedTick').classList.add('d-none');
-      document.getElementById('kioskEmpName').textContent = 'Ready to Scan';
-      document.getElementById('kioskEmpMeta').textContent = 'Please position your face inside the camera frame';
-      document.getElementById('kioskEmpTime').textContent = 'Waiting for employee...';
-      document.getElementById('kioskEmpTime').className = 'kiosk-emp-time text-muted';
-      document.getElementById('kioskSyncStatusTag').textContent = 'Live Scanner';
-      document.getElementById('kioskSyncStatusTag').className = 'badge bg-light text-dark border';
+      document.getElementById('kioskToastStack').innerHTML = '';
+
+      const pill = document.getElementById('kioskAiPill');
+      if (modelsLoaded && faceMatcher) {
+        pill.classList.add('d-none');
+      } else {
+        pill.classList.remove('d-none');
+        document.getElementById('kioskAiPillText').textContent = 'Warming up AI & profiles...';
+      }
 
       document.getElementById('kioskScannerModal').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -1806,14 +2207,16 @@
       document.body.style.overflow = '';
     }
 
-    // Close popup with Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && document.getElementById('kioskScannerModal').classList.contains('open')) {
         closeKioskScanner();
       }
     });
 
+    // Opens Full-Screen Camera IMMEDIATELY; AI models & profile refresh run without blocking!
     async function startAttendanceSystem() {
+      unlockAudioAndVoice();
+
       const pkt = getPKTDateInfo();
       if (pkt.isSunday) {
         const res = await Swal.fire({
@@ -1827,54 +2230,57 @@
         if (!res.isConfirmed) return;
       }
 
-      if (!modelsLoaded) {
-        Swal.fire('Please Wait', 'AI models are still loading.', 'info');
+      // 1. Open modal & start camera IMMEDIATELY (no waiting on AI models!)
+      openKioskModalUI();
+      const videoEl = document.getElementById('attnVideo');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        attnStream = stream;
+        attnLoopActive = true;
+      } catch (err) {
+        closeKioskScanner();
+        Swal.fire('Camera Error', 'Please grant camera access permissions in your browser.', 'error');
         return;
       }
 
-      showLoader('Preparing Scanner', navigator.onLine ? 'Loading staff profiles...' : 'Loading offline cached profiles...');
+      // 2. Start detection loop (it waits cleanly inside if AI models are still finishing)
+      runAttendanceDetectionLoop();
 
-      try {
-        // Refresh from Supabase if online; otherwise seamlessly uses IndexedDB cache
-        await loadEmployeesIntoMemoryAndCache(false);
-
-        const labeledDescriptors = [];
-        registeredEmployeesMap.forEach((emp, eidStr) => {
-          if (Array.isArray(emp.face_descriptor) && emp.face_descriptor.length === 128) {
-            labeledDescriptors.push(
-              new faceapi.LabeledFaceDescriptors(eidStr, [new Float32Array(emp.face_descriptor)])
-            );
-          }
-        });
-
-        if (labeledDescriptors.length === 0) {
-          hideLoader();
-          Swal.fire('No Registered Faces', 'No enrolled staff facial profiles found in online or offline cache.', 'warning');
-          return;
+      // 3. Ensure AI models + latest student profiles + today's attendance finish in background
+      Promise.all([
+        loadFaceAIModels(),
+        loadStudentsIntoMemoryAndCache(false),
+        loadTodaysAttendance()
+      ]).then(() => {
+        buildFaceMatcherFromMap();
+        const pill = document.getElementById('kioskAiPill');
+        if (modelsLoaded && faceMatcher) {
+          pill.classList.add('d-none');
+        } else if (modelsLoaded && !faceMatcher) {
+          document.getElementById('kioskAiPillText').textContent = 'No registered student faces in this session';
         }
-
-        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.50);
-        await loadTodaysAttendance();
-        hideLoader();
-
-        openKioskModalUI();
-        const camStarted = await startCamera('attendance');
-        if (!camStarted) {
-          closeKioskScanner();
-        }
-      } catch (err) {
-        hideLoader();
-        Swal.fire('Error', err.message || 'Unable to start attendance scanner.', 'error');
-      }
+      });
     }
 
     async function runAttendanceDetectionLoop() {
       const video = document.getElementById('attnVideo');
       const canvas = document.getElementById('attnOverlay');
-      const detectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 });
 
       while (attnLoopActive) {
-        if (video.readyState >= 2 && video.videoWidth > 0 && faceMatcher) {
+        if (!modelsLoaded || !faceMatcher) {
+          await new Promise(r => setTimeout(r, 150));
+          continue;
+        }
+
+        const detectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 });
+
+        if (video.readyState >= 2 && video.videoWidth > 0) {
           try {
             const displaySize = { width: video.videoWidth, height: video.videoHeight };
             faceapi.matchDimensions(canvas, displaySize);
@@ -1895,9 +2301,9 @@
               const box = det.detection.box;
 
               if (match.label !== 'unknown') {
-                const eidStr = match.label;
-                const emp = registeredEmployeesMap.get(eidStr);
-                const existingRow = attendanceRecordMap.get(eidStr);
+                const sidStr = match.label;
+                const student = registeredStudentsMap.get(sidStr);
+                const existingRow = attendanceRecordMap.get(sidStr);
 
                 const alreadyDoneForMode = mode === 'arrival'
                   ? Boolean(existingRow)
@@ -1905,8 +2311,8 @@
 
                 drawCornerBrackets(ctx, box, alreadyDoneForMode ? '#f59e0b' : '#0ea5e9', 5);
 
-                if (emp) {
-                  processEmployeeAttendance(emp);
+                if (student) {
+                  processStudentAttendance(student);
                 }
               } else {
                 drawCornerBrackets(ctx, box, '#ef4444', 4);
@@ -1916,65 +2322,72 @@
             console.warn('Detection frame error:', err);
           }
         }
-        await new Promise(r => setTimeout(r, 200));
+        await new Promise(r => setTimeout(r, 180));
       }
     }
 
-    function updateRecognitionDisplay(emp, timeText, statusLabel, badgeClass, verified = true) {
-      const photoUrl = emp.profilePhotoUrl || DEFAULT_AVATAR;
-
-      // Update Kiosk Bottom Card
-      document.getElementById('kioskEmpPhoto').src = photoUrl;
-      document.getElementById('kioskVerifiedTick').classList.toggle('d-none', !verified);
-      document.getElementById('kioskEmpName').textContent = emp.emp_name || `Employee #${emp.emp_id}`;
-      document.getElementById('kioskEmpMeta').textContent = `${emp.designation || 'Staff'} • ID: ${emp.emp_id}`;
-      document.getElementById('kioskEmpTime').textContent = timeText;
-      document.getElementById('kioskEmpTime').className = verified ? 'kiosk-emp-time text-success' : 'kiosk-emp-time text-warning';
-
-      const syncTag = document.getElementById('kioskSyncStatusTag');
-      syncTag.className = `badge ${badgeClass}`;
-      syncTag.textContent = statusLabel;
-
-      // Update Main Dashboard Summary Banner
-      document.getElementById('lastRecognizedPhoto').src = photoUrl;
-      document.getElementById('lastRecognizedText').textContent = `${emp.emp_name} (ID: ${emp.emp_id}) — ${timeText}`;
+    function updateDashboardRecognitionSummary(student, text, badgeLabel, badgeClass) {
+      document.getElementById('lastRecognizedPhoto').src = student.profilePhotoUrl || DEFAULT_AVATAR;
+      document.getElementById('lastRecognizedText').textContent = `${student.studentName} (ID: ${student.studentID}) — ${text}`;
       const dashBadge = document.getElementById('lastRecognizedBadge');
       dashBadge.className = `badge ${badgeClass}`;
-      dashBadge.textContent = statusLabel;
+      dashBadge.textContent = badgeLabel;
+    }
+
+    function upsertLocalAttendanceRowAndRender(row) {
+      const sidStr = String(row.student_id);
+      attendanceRecordMap.set(sidStr, row);
+
+      const idx = todaysAttendanceRows.findIndex(r => String(r.student_id) === sidStr);
+      if (idx >= 0) {
+        todaysAttendanceRows[idx] = row;
+      } else {
+        todaysAttendanceRows.unshift(row);
+      }
+
+      document.getElementById('todayPresentCount').textContent = `${todaysAttendanceRows.length} Recorded`;
+      renderLiveMarkedCards(todaysAttendanceRows);
+      renderAttendanceTable(todaysAttendanceRows);
     }
 
     // =========================================================================
-    // SILENT ONLINE + OFFLINE ATTENDANCE PROCESSOR
+    // INSTANT ONLINE + OFFLINE ATTENDANCE PROCESSOR
     // =========================================================================
-    async function saveOfflinePendingRecord(emp, mode, pkt) {
-      const eidStr = String(emp.emp_id);
-      const queueId = `${pkt.yyyymmdd}|${mode}|${eidStr}`;
+    async function saveOfflinePendingRecord(student, mode, pkt) {
+      const sidStr = String(student.studentID);
+      const activeSession = getActiveSession();
+      const queueId = `${pkt.yyyymmdd}|${mode}|${sidStr}`;
 
       const queueItem = {
         queueId,
         id: Date.now() * 100 + Math.floor(10 + Math.random() * 89),
-        emp_id: Number(emp.emp_id),
+        student_id: Number(student.studentID),
         mode,
-        attn_date: pkt.yyyymmdd,
-        ddmmyyyy: pkt.ddmmyyyy,
+        attn_date: pkt.ddmmyyyy,
+        yyyymmdd: pkt.yyyymmdd,
         time12h: pkt.time12h,
         fullTimestamp: pkt.fullTimestamp,
-        emp_name: emp.emp_name,
-        designation: emp.designation || '',
-        phone: emp.phone || '',
+        session: activeSession,
+        studentName: student.studentName,
+        fatherName: student.fatherName || '',
+        class: student.class || '',
+        section: student.section || '',
+        phone: student.phone || '',
+        remarks: `${student.studentName} S/O ${student.fatherName || ''} (${student.class || ''}-${student.section || ''})`,
         waPending: isWhatsAppEnabled()
       };
 
       await idbPut('pendingQueue', queueItem);
 
-      // Update local todayAttendance cache so duplicate prevention works offline too
-      const existingLocal = attendanceRecordMap.get(eidStr) || {
+      const existingLocal = attendanceRecordMap.get(sidStr) || {
         id: queueItem.id,
-        emp_id: Number(emp.emp_id),
-        attn_date: pkt.yyyymmdd,
+        student_id: Number(student.studentID),
+        attn_date: pkt.ddmmyyyy,
         attn_status: 'Present',
         arrival_time: null,
-        depart_time: null
+        depart_time: null,
+        session: activeSession,
+        remarks: queueItem.remarks
       };
 
       if (mode === 'arrival') {
@@ -1984,69 +2397,63 @@
       }
       existingLocal.isPendingSync = true;
 
-      attendanceRecordMap.set(eidStr, existingLocal);
-      await idbPut('todayAttendance', {
-        ...existingLocal,
-        cacheKey: `${pkt.yyyymmdd}|${eidStr}`
-      });
+      upsertLocalAttendanceRowAndRender(existingLocal);
+      idbPut('todayAttendance', { ...existingLocal, cacheKey: `${pkt.yyyymmdd}|${sidStr}` }).catch(() => {});
 
-      playSuccessBeep();
-      updateRecognitionDisplay(
-        emp,
-        `${pkt.time12h} • ${mode === 'arrival' ? 'Arrival' : 'Departure'} Saved Offline`,
-        'Pending Sync',
-        'bg-warning text-dark',
-        true
+      speakThankYou();
+      showTransparentSlideCard(
+        student,
+        `${pkt.time12h} • ${mode === 'arrival' ? 'Arrival' : 'Departure'}`,
+        'Saved Offline',
+        false
       );
-
-      await loadTodaysAttendance();
-      await updateSyncStatusUI();
+      updateDashboardRecognitionSummary(student, `${pkt.time12h} (Offline)`, 'Pending Sync', 'bg-warning text-dark');
+      updateSyncStatusUI();
     }
 
-    async function processEmployeeAttendance(emp) {
-      const eidStr = String(emp.emp_id);
+    async function processStudentAttendance(student) {
+      const sidStr = String(student.studentID);
       const mode = getAttendanceMode();
 
-      const cachedRow = attendanceRecordMap.get(eidStr);
+      const cachedRow = attendanceRecordMap.get(sidStr);
       if (mode === 'arrival' && cachedRow) {
-        updateRecognitionDisplay(
-          emp,
-          `${cachedRow.arrival_time || 'Today'} • Arrival already recorded`,
-          cachedRow.isPendingSync ? 'Pending Sync' : 'Already Marked',
-          'bg-warning text-dark',
+        showTransparentSlideCard(
+          student,
+          `${cachedRow.arrival_time || 'Today'} • Already Marked`,
+          cachedRow.isPendingSync ? 'Pending Sync' : 'Recorded',
           true
         );
         return;
       }
       if (mode === 'departure' && cachedRow && cachedRow.depart_time) {
-        updateRecognitionDisplay(
-          emp,
-          `${cachedRow.depart_time} • Departure already recorded`,
-          cachedRow.isPendingSync ? 'Pending Sync' : 'Already Marked',
-          'bg-warning text-dark',
+        showTransparentSlideCard(
+          student,
+          `${cachedRow.depart_time} • Departure Recorded`,
+          cachedRow.isPendingSync ? 'Pending Sync' : 'Recorded',
           true
         );
         return;
       }
 
-      if (inFlightEmployees.has(eidStr)) return;
-      inFlightEmployees.add(eidStr);
+      if (inFlightStudents.has(sidStr)) return;
+      inFlightStudents.add(sidStr);
 
       const pkt = getPKTDateInfo();
+      const activeSession = getActiveSession();
+      const dateVariants = getTodayDateVariants();
 
       try {
-        // If offline immediately save to IndexedDB Pending Queue
         if (!navigator.onLine) {
-          await saveOfflinePendingRecord(emp, mode, pkt);
+          await saveOfflinePendingRecord(student, mode, pkt);
           return;
         }
 
-        // Online: check Supabase first for duplicates (including external apps)
+        // Fast single-query check for today's attendance across date formats (including external apps)
         const { data: existingRows, error: checkErr } = await supabaseClient
-          .from(TBL_EMP_ATTENDANCE)
-          .select('id, emp_id, attn_date, attn_status, arrival_time, depart_time')
-          .eq('emp_id', Number(emp.emp_id))
-          .eq('attn_date', pkt.yyyymmdd)
+          .from(TBL_ATTENDANCE)
+          .select('id, student_id, attn_date, attn_status, arrival_time, depart_time, session, remarks')
+          .eq('student_id', Number(student.studentID))
+          .in('attn_date', dateVariants)
           .limit(1);
 
         if (checkErr) throw checkErr;
@@ -2055,132 +2462,107 @@
 
         if (mode === 'arrival') {
           if (existing) {
-            attendanceRecordMap.set(eidStr, existing);
-            await idbPut('todayAttendance', { ...existing, cacheKey: `${pkt.yyyymmdd}|${eidStr}` });
-            updateRecognitionDisplay(
-              emp,
-              `${existing.arrival_time || 'Today'} • Already marked`,
-              'Already Marked',
-              'bg-warning text-dark',
-              true
-            );
+            upsertLocalAttendanceRowAndRender(existing);
+            idbPut('todayAttendance', { ...existing, cacheKey: `${pkt.yyyymmdd}|${sidStr}` }).catch(() => {});
+            showTransparentSlideCard(student, `${existing.arrival_time || 'Today'} • Already Marked`, 'Recorded', true);
             return;
           }
 
+          // Instant insert into Student_Attendance_Sheet
           const uniqueId = Date.now() * 100 + Math.floor(10 + Math.random() * 89);
           const payload = {
             id: uniqueId,
-            emp_id: Number(emp.emp_id),
-            attn_date: pkt.yyyymmdd,
+            student_id: Number(student.studentID),
+            attn_date: pkt.ddmmyyyy,
             attn_status: 'Present',
             arrival_time: pkt.time12h,
             depart_time: null,
+            session: activeSession,
             saveby: 'Face Recognition',
-            timestamp: pkt.fullTimestamp
+            timestamp: pkt.fullTimestamp,
+            remarks: `${student.studentName} S/O ${student.fatherName || ''} (${student.class || ''}-${student.section || ''})`
           };
 
           const { error: insertErr } = await supabaseClient
-            .from(TBL_EMP_ATTENDANCE)
+            .from(TBL_ATTENDANCE)
             .insert([payload]);
 
           if (insertErr) throw insertErr;
 
-          attendanceRecordMap.set(eidStr, payload);
-          await idbPut('todayAttendance', { ...payload, cacheKey: `${pkt.yyyymmdd}|${eidStr}` });
-          playSuccessBeep();
+          upsertLocalAttendanceRowAndRender(payload);
+          idbPut('todayAttendance', { ...payload, cacheKey: `${pkt.yyyymmdd}|${sidStr}` }).catch(() => {});
 
-          updateRecognitionDisplay(
-            emp,
-            `${pkt.time12h} • Arrival Marked`,
-            'Synced',
-            'bg-success',
-            true
-          );
+          speakThankYou();
+          showTransparentSlideCard(student, `${pkt.time12h} • Arrival Marked`, 'Present', false);
+          updateDashboardRecognitionSummary(student, `Arrival at ${pkt.time12h}`, 'Synced', 'bg-success');
 
-          enqueueWhatsAppNotification(emp, 'arrival', pkt.ddmmyyyy, pkt.time12h);
-          await loadTodaysAttendance();
+          enqueueWhatsAppNotification(student, 'arrival', pkt.ddmmyyyy, pkt.time12h);
         } else {
           // DEPARTURE MODE
           if (existing) {
             if (existing.depart_time) {
-              attendanceRecordMap.set(eidStr, existing);
-              await idbPut('todayAttendance', { ...existing, cacheKey: `${pkt.yyyymmdd}|${eidStr}` });
-              updateRecognitionDisplay(
-                emp,
-                `${existing.depart_time} • Departure already recorded`,
-                'Already Marked',
-                'bg-warning text-dark',
-                true
-              );
+              upsertLocalAttendanceRowAndRender(existing);
+              idbPut('todayAttendance', { ...existing, cacheKey: `${pkt.yyyymmdd}|${sidStr}` }).catch(() => {});
+              showTransparentSlideCard(student, `${existing.depart_time} • Already Marked`, 'Recorded', true);
               return;
             }
 
+            // Update ONLY depart_time on the existing morning record immediately
             const { error: updateErr } = await supabaseClient
-              .from(TBL_EMP_ATTENDANCE)
+              .from(TBL_ATTENDANCE)
               .update({ depart_time: pkt.time12h })
               .eq('id', existing.id);
 
             if (updateErr) throw updateErr;
 
             existing.depart_time = pkt.time12h;
-            attendanceRecordMap.set(eidStr, existing);
-            await idbPut('todayAttendance', { ...existing, cacheKey: `${pkt.yyyymmdd}|${eidStr}` });
-            playSuccessBeep();
+            upsertLocalAttendanceRowAndRender(existing);
+            idbPut('todayAttendance', { ...existing, cacheKey: `${pkt.yyyymmdd}|${sidStr}` }).catch(() => {});
 
-            updateRecognitionDisplay(
-              emp,
-              `${pkt.time12h} • Departure Updated`,
-              'Synced',
-              'bg-success',
-              true
-            );
+            speakThankYou();
+            showTransparentSlideCard(student, `${pkt.time12h} • Departure Updated`, 'Departed', false);
+            updateDashboardRecognitionSummary(student, `Departure at ${pkt.time12h}`, 'Synced', 'bg-success');
 
-            enqueueWhatsAppNotification(emp, 'departure', pkt.ddmmyyyy, pkt.time12h);
-            await loadTodaysAttendance();
+            enqueueWhatsAppNotification(student, 'departure', existing.attn_date || pkt.ddmmyyyy, pkt.time12h);
           } else {
             const uniqueId = Date.now() * 100 + Math.floor(10 + Math.random() * 89);
             const payload = {
               id: uniqueId,
-              emp_id: Number(emp.emp_id),
-              attn_date: pkt.yyyymmdd,
+              student_id: Number(student.studentID),
+              attn_date: pkt.ddmmyyyy,
               attn_status: 'Present',
               arrival_time: null,
               depart_time: pkt.time12h,
+              session: activeSession,
               saveby: 'Face Recognition',
-              timestamp: pkt.fullTimestamp
+              timestamp: pkt.fullTimestamp,
+              remarks: `${student.studentName} S/O ${student.fatherName || ''} (${student.class || ''}-${student.section || ''})`
             };
 
             const { error: insertErr } = await supabaseClient
-              .from(TBL_EMP_ATTENDANCE)
+              .from(TBL_ATTENDANCE)
               .insert([payload]);
 
             if (insertErr) throw insertErr;
 
-            attendanceRecordMap.set(eidStr, payload);
-            await idbPut('todayAttendance', { ...payload, cacheKey: `${pkt.yyyymmdd}|${eidStr}` });
-            playSuccessBeep();
+            upsertLocalAttendanceRowAndRender(payload);
+            idbPut('todayAttendance', { ...payload, cacheKey: `${pkt.yyyymmdd}|${sidStr}` }).catch(() => {});
 
-            updateRecognitionDisplay(
-              emp,
-              `${pkt.time12h} • Departure Marked`,
-              'Synced',
-              'bg-success',
-              true
-            );
+            speakThankYou();
+            showTransparentSlideCard(student, `${pkt.time12h} • Departure Marked`, 'Departed', false);
+            updateDashboardRecognitionSummary(student, `Departure at ${pkt.time12h}`, 'Synced', 'bg-success');
 
-            enqueueWhatsAppNotification(emp, 'departure', pkt.ddmmyyyy, pkt.time12h);
-            await loadTodaysAttendance();
+            enqueueWhatsAppNotification(student, 'departure', pkt.ddmmyyyy, pkt.time12h);
           }
         }
       } catch (err) {
-        // Automatic fallback to offline queue if internet dropped mid-request!
         if (isNetworkError(err)) {
-          await saveOfflinePendingRecord(emp, mode, pkt);
+          await saveOfflinePendingRecord(student, mode, pkt);
         } else {
           console.error('Attendance processing error:', err);
         }
       } finally {
-        inFlightEmployees.delete(eidStr);
+        inFlightStudents.delete(sidStr);
       }
     }
 
@@ -2205,11 +2587,12 @@
         for (const item of queueItems) {
           if (!navigator.onLine) break;
 
+          const dateVariants = [item.attn_date, item.yyyymmdd, item.attn_date.replace(/\//g, '-')];
           const { data: existingRows, error: checkErr } = await supabaseClient
-            .from(TBL_EMP_ATTENDANCE)
-            .select('id, emp_id, attn_date, attn_status, arrival_time, depart_time')
-            .eq('emp_id', Number(item.emp_id))
-            .eq('attn_date', item.attn_date)
+            .from(TBL_ATTENDANCE)
+            .select('id, student_id, attn_date, attn_status, arrival_time, depart_time')
+            .eq('student_id', Number(item.student_id))
+            .in('attn_date', dateVariants)
             .limit(1);
 
           if (checkErr) {
@@ -2224,16 +2607,18 @@
             if (!existing) {
               const payload = {
                 id: item.id,
-                emp_id: Number(item.emp_id),
+                student_id: Number(item.student_id),
                 attn_date: item.attn_date,
                 attn_status: 'Present',
                 arrival_time: item.time12h,
                 depart_time: null,
+                session: item.session,
                 saveby: 'Face Recognition (Offline Sync)',
-                timestamp: item.fullTimestamp
+                timestamp: item.fullTimestamp,
+                remarks: item.remarks
               };
               const { error: insertErr } = await supabaseClient
-                .from(TBL_EMP_ATTENDANCE)
+                .from(TBL_ATTENDANCE)
                 .insert([payload]);
 
               if (insertErr) {
@@ -2243,11 +2628,10 @@
               shouldSendWa = true;
             }
           } else {
-            // Departure sync
             if (existing) {
               if (!existing.depart_time) {
                 const { error: updateErr } = await supabaseClient
-                  .from(TBL_EMP_ATTENDANCE)
+                  .from(TBL_ATTENDANCE)
                   .update({ depart_time: item.time12h })
                   .eq('id', existing.id);
 
@@ -2260,16 +2644,18 @@
             } else {
               const payload = {
                 id: item.id,
-                emp_id: Number(item.emp_id),
+                student_id: Number(item.student_id),
                 attn_date: item.attn_date,
                 attn_status: 'Present',
                 arrival_time: null,
                 depart_time: item.time12h,
+                session: item.session,
                 saveby: 'Face Recognition (Offline Sync)',
-                timestamp: item.fullTimestamp
+                timestamp: item.fullTimestamp,
+                remarks: item.remarks
               };
               const { error: insertErr } = await supabaseClient
-                .from(TBL_EMP_ATTENDANCE)
+                .from(TBL_ATTENDANCE)
                 .insert([payload]);
 
               if (insertErr) {
@@ -2280,18 +2666,18 @@
             }
           }
 
-          // Successfully synced -> remove from pendingQueue
           await idbDelete('pendingQueue', item.queueId);
           syncedCount++;
 
           if (shouldSendWa && item.waPending) {
-            const empObj = registeredEmployeesMap.get(String(item.emp_id)) || {
-              emp_id: item.emp_id,
-              emp_name: item.emp_name,
-              designation: item.designation,
+            const stObj = registeredStudentsMap.get(String(item.student_id)) || {
+              studentID: item.student_id,
+              studentName: item.studentName,
+              class: item.class,
+              section: item.section,
               phone: item.phone
             };
-            enqueueWhatsAppNotification(empObj, item.mode, item.ddmmyyyy, item.time12h, true);
+            enqueueWhatsAppNotification(stObj, item.mode, item.attn_date, item.time12h, true);
           }
         }
 
@@ -2311,16 +2697,16 @@
     }
 
     // =========================================================================
-    // WHATSAPP BACKGROUND QUEUE (Direct WaSenderAPI Fetch & One-Time Delivery)
+    // WHATSAPP BACKGROUND QUEUE (Urdu Message + English Names & Computer Note)
     // =========================================================================
-    function getWaCacheKey(dateStr, mode, empID) {
-      return `emp|${dateStr}|${mode}|${empID}`;
+    function getWaCacheKey(dateStr, mode, studentID) {
+      return `std|${dateStr}|${mode}|${studentID}`;
     }
 
     function loadSentCacheFromStorage() {
       try {
         const pkt = getPKTDateInfo();
-        const raw = localStorage.getItem('wa_emp_sent_log_' + pkt.yyyymmdd);
+        const raw = localStorage.getItem('wa_sent_log_' + pkt.yyyymmdd);
         if (raw) {
           JSON.parse(raw).forEach(k => waSentCache.add(k));
         }
@@ -2331,7 +2717,7 @@
       waSentCache.add(key);
       try {
         const pkt = getPKTDateInfo();
-        localStorage.setItem('wa_emp_sent_log_' + pkt.yyyymmdd, JSON.stringify([...waSentCache]));
+        localStorage.setItem('wa_sent_log_' + pkt.yyyymmdd, JSON.stringify([...waSentCache]));
       } catch (e) {}
     }
 
@@ -2346,31 +2732,37 @@
       }
     }
 
-    function enqueueWhatsAppNotification(emp, mode, dateStr, timeStr, forceFromSync = false) {
+    function enqueueWhatsAppNotification(student, mode, dateStr, timeStr, forceFromSync = false) {
       if (!forceFromSync && !isWhatsAppEnabled()) return;
-      if (!navigator.onLine || !instituteInfo.waToken || !emp.phone) return;
+      if (!navigator.onLine || !instituteInfo.waToken || !student.phone) return;
 
-      const cacheKey = getWaCacheKey(dateStr, mode, emp.emp_id);
+      const cacheKey = getWaCacheKey(dateStr, mode, student.studentID);
       if (waSentCache.has(cacheKey)) return;
 
       saveSentKeyToStorage(cacheKey);
 
-      const actionTitle = mode === 'arrival' ? 'Staff Arrival Attendance' : 'Staff Departure Attendance';
-      const actionVerb = mode === 'arrival' ? 'Your arrival attendance has been recorded.' : 'Your departure attendance has been recorded.';
-      const timeLabel = mode === 'arrival' ? 'Arrival Time' : 'Departure Time';
-      const desigInfo = emp.designation ? `, ${emp.designation}` : '';
+      const classInfo = [student.class, student.section].filter(Boolean).join('-');
+      const actionTitle = mode === 'arrival'
+        ? 'سکول آمد کی حاضری کی اطلاع'
+        : 'سکول سے روانگی کی حاضری کی اطلاع';
+      const actionPhrase = mode === 'arrival'
+        ? 'کی آج سکول آمد کی حاضری لگ گئی ہے۔'
+        : 'کی آج سکول سے روانگی کی حاضری لگ گئی ہے۔';
+      const timeLabel = mode === 'arrival' ? 'آمد کا وقت' : 'روانگی کا وقت';
 
       const messageText =
-        `*${actionTitle}*\n` +
-        `Dear *${emp.emp_name}* (ID: ${emp.emp_id}${desigInfo}),\n` +
-        `${actionVerb}\n\n` +
-        `*Date:* ${dateStr}\n` +
+        `*${actionTitle}*\n\n` +
+        `محترم والدین،\n` +
+        `اطلاع دی جاتی ہے کہ *${student.studentName}* (آئی ڈی: ${student.studentID}${classInfo ? `، کلاس: ${classInfo}` : ''}) ${actionPhrase}\n\n` +
+        `*تاریخ:* ${dateStr}\n` +
         `*${timeLabel}:* ${timeStr}\n\n` +
-        `Regards,\n${instituteInfo.name}`;
+        `منجانب:\n` +
+        `*${instituteInfo.name}*\n\n` +
+        `_This is a computer-generated message._`;
 
       waQueue.push({
-        empID: emp.emp_id,
-        phone: emp.phone,
+        studentID: student.studentID,
+        phone: student.phone,
         messageText,
         retries: 0
       });
@@ -2457,26 +2849,25 @@
     // =========================================================================
     async function loadTodaysAttendance() {
       const pkt = getPKTDateInfo();
+      const dateVariants = getTodayDateVariants();
       const mergedMap = new Map();
 
-      // 1. Load local offline cache for today first
       const cachedRows = await idbGetAll('todayAttendance').catch(() => []);
       cachedRows
-        .filter(r => r.attn_date === pkt.yyyymmdd)
-        .forEach(r => mergedMap.set(String(r.emp_id), r));
+        .filter(r => dateVariants.includes(r.attn_date))
+        .forEach(r => mergedMap.set(String(r.student_id), r));
 
-      // 2. Merge fresh server rows if online
       if (supabaseClient && navigator.onLine) {
         try {
           const { data, error } = await supabaseClient
-            .from(TBL_EMP_ATTENDANCE)
-            .select('id, emp_id, attn_date, attn_status, arrival_time, depart_time')
-            .eq('attn_date', pkt.yyyymmdd)
+            .from(TBL_ATTENDANCE)
+            .select('id, student_id, attn_date, attn_status, arrival_time, depart_time, remarks, session')
+            .in('attn_date', dateVariants)
             .order('id', { ascending: false });
 
           if (!error && data) {
             for (const r of data) {
-              const key = String(r.emp_id);
+              const key = String(r.student_id);
               const existingLocal = mergedMap.get(key);
               const cleanRow = {
                 ...r,
@@ -2496,19 +2887,20 @@
         }
       }
 
-      // 3. Also ensure any still-pending items in pendingQueue reflect in UI
       const pendingItems = await idbGetAll('pendingQueue').catch(() => []);
       pendingItems
-        .filter(item => item.attn_date === pkt.yyyymmdd)
+        .filter(item => item.yyyymmdd === pkt.yyyymmdd)
         .forEach(item => {
-          const key = String(item.emp_id);
+          const key = String(item.student_id);
           const row = mergedMap.get(key) || {
             id: item.id,
-            emp_id: Number(item.emp_id),
+            student_id: Number(item.student_id),
             attn_date: item.attn_date,
             attn_status: 'Present',
             arrival_time: null,
-            depart_time: null
+            depart_time: null,
+            session: item.session,
+            remarks: item.remarks
           };
           if (item.mode === 'arrival') row.arrival_time = row.arrival_time || item.time12h;
           if (item.mode === 'departure') row.depart_time = row.depart_time || item.time12h;
@@ -2518,7 +2910,7 @@
 
       todaysAttendanceRows = Array.from(mergedMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
       attendanceRecordMap.clear();
-      todaysAttendanceRows.forEach(r => attendanceRecordMap.set(String(r.emp_id), r));
+      todaysAttendanceRows.forEach(r => attendanceRecordMap.set(String(r.student_id), r));
 
       document.getElementById('todayPresentCount').textContent = `${todaysAttendanceRows.length} Recorded`;
       renderLiveMarkedCards(todaysAttendanceRows);
@@ -2528,15 +2920,15 @@
     function renderLiveMarkedCards(rows) {
       const container = document.getElementById('liveMarkedCardsContainer');
       if (!rows || rows.length === 0) {
-        container.innerHTML = `<div class="text-center text-muted py-5">No employee attendance recorded yet today.</div>`;
+        container.innerHTML = `<div class="text-center text-muted py-5">No student attendance recorded yet today.</div>`;
         return;
       }
 
       container.innerHTML = rows.map(row => {
-        const emp = registeredEmployeesMap.get(String(row.emp_id));
-        const photo = emp ? emp.profilePhotoUrl : DEFAULT_AVATAR;
-        const name = emp ? emp.emp_name : `Employee #${row.emp_id}`;
-        const desig = emp && emp.designation ? emp.designation : '';
+        const st = registeredStudentsMap.get(String(row.student_id));
+        const photo = st ? st.profilePhotoUrl : DEFAULT_AVATAR;
+        const name = st ? st.studentName : (row.remarks || `Student #${row.student_id}`);
+        const cls = st ? [st.class, st.section].filter(Boolean).join('-') : '';
 
         let statusBadge = `<span class="badge ${row.depart_time ? 'bg-primary' : 'bg-success'}">${row.depart_time ? 'Completed' : (row.attn_status || 'Present')}</span>`;
         if (row.isPendingSync) {
@@ -2546,11 +2938,11 @@
         return `
           <div class="feed-item">
             <div class="d-flex align-items-center gap-2">
-              <img src="${escapeHtml(photo)}" class="avatar-sm" alt="Employee" onerror="this.src='${DEFAULT_AVATAR}'" />
+              <img src="${escapeHtml(photo)}" class="avatar-sm" alt="Student" onerror="this.src='${DEFAULT_AVATAR}'" />
               <div>
-                <div class="fw-bold text-dark">${escapeHtml(name)} <span class="text-muted fw-normal">#${escapeHtml(row.emp_id)}</span></div>
+                <div class="fw-bold text-dark">${escapeHtml(name)} <span class="text-muted fw-normal">#${escapeHtml(row.student_id)}</span></div>
                 <div class="small text-muted">
-                  ${desig ? `${escapeHtml(desig)} &bull; ` : ''}
+                  ${cls ? `Class ${escapeHtml(cls)} &bull; ` : ''}
                   In: <strong>${escapeHtml(row.arrival_time || '--')}</strong>
                   ${row.depart_time ? ` &bull; Out: <strong>${escapeHtml(row.depart_time)}</strong>` : ''}
                 </div>
@@ -2570,11 +2962,11 @@
       }
 
       tbody.innerHTML = rows.map(row => {
-        const emp = registeredEmployeesMap.get(String(row.emp_id));
-        const photo = emp ? emp.profilePhotoUrl : DEFAULT_AVATAR;
-        const displayName = emp
-          ? `${emp.emp_name}${emp.designation ? ` (${emp.designation})` : ''}`
-          : `Employee #${row.emp_id}`;
+        const st = registeredStudentsMap.get(String(row.student_id));
+        const photo = st ? st.profilePhotoUrl : DEFAULT_AVATAR;
+        const displayName = st
+          ? `${st.studentName}${st.fatherName ? ` S/O ${st.fatherName}` : ''} (${[st.class, st.section].filter(Boolean).join('-')})`
+          : (row.remarks || `Student #${row.student_id}`);
 
         const syncTag = row.isPendingSync
           ? `<span class="badge bg-warning text-dark">Pending Sync</span>`
@@ -2583,9 +2975,9 @@
         return `
           <tr>
             <td><img src="${escapeHtml(photo)}" class="avatar-sm" alt="Photo" onerror="this.src='${DEFAULT_AVATAR}'" /></td>
-            <td class="fw-bold">${escapeHtml(row.emp_id)}</td>
+            <td class="fw-bold">${escapeHtml(row.student_id)}</td>
             <td class="fw-semibold text-dark">${escapeHtml(displayName)}</td>
-            <td>${escapeHtml(formatDisplayDate(row.attn_date))}</td>
+            <td>${escapeHtml(row.attn_date || '-')}</td>
             <td>${escapeHtml(row.arrival_time || '--')}</td>
             <td>${escapeHtml(row.depart_time || '--')}</td>
             <td class="text-center">${syncTag}</td>
@@ -2601,9 +2993,11 @@
         return;
       }
       const filtered = todaysAttendanceRows.filter(r => {
-        const emp = registeredEmployeesMap.get(String(r.emp_id));
-        const name = emp ? `${emp.emp_name} ${emp.father_name} ${emp.designation}`.toLowerCase() : '';
-        return String(r.emp_id).includes(q) || name.includes(q);
+        const st = registeredStudentsMap.get(String(r.student_id));
+        const name = st ? `${st.studentName} ${st.fatherName} ${st.class} ${st.section}`.toLowerCase() : '';
+        return String(r.student_id).includes(q) ||
+          (r.remarks && r.remarks.toLowerCase().includes(q)) ||
+          name.includes(q);
       });
       renderAttendanceTable(filtered);
     }
